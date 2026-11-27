@@ -166,10 +166,24 @@ module RebornAP
                sound: "PRSFX- Teleport" }
   MAGICIAN_POKEMON = { x: 41, y: 25, direction: 2, sprite: "pkmn_alakazam", name: "AP Magician Alakazam",
                        step_anime: true, cry: "065Cry" }
-  # the clown trainer Bert
-  MAGICIAN_CLOWN = { event: 44, x: 41, y: 26, direction: 4 }
+  # ev44 the clown trainer Bert, ev106 a wandering Donphan
+  MAGICIAN_MOVED = [{ event: 44, x: 42, y: 27, direction: 4 }, { event: 106, x: 42, y: 28 }]
   # common event "Center Clear": removes the partners (Aya)
   CENTER_CLEAR = 10
+  # the Fly points of Reborn City lead to the restored maps (519+), reached only after S479 City Restore.
+  # restored map => [pre-restore map, x, y]
+  CITY_RESTORE = 479
+  PRE_RESTORE_FLY = {
+    519 => [29, 35, 46],  # Opal Ward
+    530 => [37, 35, 34],  # Lower Peridot Ward
+    526 => [97, 56, 17],  # Coral Ward
+    520 => [36, 36, 25],  # Obsidia Ward
+    523 => [130, 34, 15], # Jasper Ward
+    525 => [142, 21, 23], # Beryl Ward
+    527 => [79, 36, 23],  # North Obsidia Ward ("Grand Stairway" point)
+    524 => [80, 19, 56],  # Lapis Ward
+    521 => [115, 45, 15]  # Onyx Ward
+  }.freeze
   MAGICIAN_TEXTS = {
     intro: ["Ah, a spectator! You're looking at the star of the Big Top's Great Disappearing Act.",
             "Not that there's been much of a show since the police sealed the checkpoint. Nobody gets out of here " \
@@ -953,9 +967,11 @@ module RebornAP
   def self.map_loaded(map_id, map)
     return if map_id != MAGICIAN[:map] || map.events.values.any? { |e| e.name == MAGICIAN[:name] }
 
-    clown = map.events[MAGICIAN_CLOWN[:event]]
-    clown.x, clown.y = MAGICIAN_CLOWN[:x], MAGICIAN_CLOWN[:y]
-    clown.pages.each { |page| page.graphic.direction = MAGICIAN_CLOWN[:direction] }
+    MAGICIAN_MOVED.each do |spot|
+      event = map.events[spot[:event]]
+      event.x, event.y = spot[:x], spot[:y]
+      event.pages.each { |page| page.graphic.direction = spot[:direction] } if spot[:direction]
+    end
     ids = [[MAGICIAN, "RebornAP.magician"], [MAGICIAN_POKEMON, "RebornAP.magician_pokemon"]].map do |spec, script|
       add_magician_event(map, spec, script)
     end
@@ -1020,6 +1036,14 @@ module RebornAP
       spot = PokemonRegionMap.new(PokemonRegionMapScene.new(pbGetCurrentRegion, false)).pbStartFlyScreen
     end
     spot
+  end
+
+  # [map, x, y] of a town map Fly point (empty: no point); the region map and Blindstep only show it once its map
+  # is visited
+  def self.fly_spot(spot)
+    return spot if spot.empty? || $game_switches[CITY_RESTORE]
+
+    PRE_RESTORE_FLY.fetch(spot[0], spot)
   end
 
   # --- items ---
@@ -1287,6 +1311,14 @@ class Cache_Game
     map = __ap_map_load(mapid)
     RebornAP.map_loaded(mapid, map)
     map
+  end
+end
+
+class TownMapData
+  alias_method :__ap_flyData, :flyData unless method_defined?(:__ap_flyData)
+
+  def flyData
+    RebornAP.fly_spot(__ap_flyData)
   end
 end
 
