@@ -1,11 +1,11 @@
 ## Why is there a story gate option? What does that even mean?
 
-In Pokémon Reborn, your progress is made through story, dialogues, your actions, dialogues with NPCs. Of course, this means one of the main roadblocks are gym battles.
+In Pokémon Reborn, progress is made through story, dialogues, your actions, dialogues with NPCs. Of course, this means one of the main roadblocks are gym battles.
 
 Because the story is tied to gym battles, getting the gym badge still wouldn't progress the story. For example, if you obtain Julia's badge before defeating her, you still have to battle her to progress the story; and if you defeat her and don't get her badge, the game doesn't care and still lets you move on.
 This negates the effects of badges on the progression when randomized, which, in my opinion, goes against AP and randomizers' spirit where you should freely explore the world in any order, even if it gets chaotic.
 
-Making the game open world would be very complicated for now, at least until the game's logic and locations aren't fully mapped. For now, the best thing I can do is to allow progression by acquiring badges only.
+Making the game open world would be very complicated for now, at least until the game's logic and locations aren't fully mapped, because it requires providing progress through items instead of story events. While it's not impossible (more info [here](game_changes.md#circus-arcs-open-world-implementation)), the best thing I can do for now is to allow story progression through badges.
 
 This choice is up to the player when creating their `.yaml`. The `leader` value lets the game's default behaviour, the `badge` value applies this logic, while `both` applies... well, both.
 
@@ -25,7 +25,7 @@ Gym leaders can be split into 2 categories. First are those where all story flag
 
 The second category are leaders where at least one story flag is turned on in a section that is made for this leader. What I mean by **section** are mainly gyms, but also cities or entire parts of the map that you visit mainly (if not only) for this gym leader.
 
-Let's take an example: for Aya, the 5th gym leader from Byxbysion Wasteland, the game wants you to go through the entire section, go to her gym, battle Ace and Fern, read through some dialogue... and then you can battle her. If the `badge` story gate rule was applied the same way as the first category of gym leaders, you would be able to skip her battle only now; meaning that in order to skip her section, you had to... do her section. Moreover, since you just went through the whole Byxbysion map, you have no reason to backtrack and not battle her since she's in front of you, which ruins the point of the rule.
+Let's take an example: to challenge Aya, the 5th gym leader from Byxbysion Wasteland, the game wants you to go through the entire section, go to her gym, battle Ace and Fern, read through some dialogue... and then you can battle her. If the `badge` story gate rule was applied the same way as the first category of gym leaders, you would be able to skip her battle only now; meaning that in order to skip her section, you had to... do her section. Moreover, since you just went through the whole Byxbysion map, you have no reason to backtrack and not battle her since she's in front of you, which ruins the point of the rule.
 
 Most gym leaders belong to this category, and to avoid making the rule inefficient with them, I moved the point where you can progress for those leaders. Most changes are pretty arbitrary and are subject to change in the future.
 
@@ -40,6 +40,9 @@ Most gym leaders belong to this category, and to avoid making the rule inefficie
 | Noel | After the debrief in Belrose Manse following the rescue of whoever got kidnapped by Team Meteor | Nothing
 | Radomus | After completing his gym puzzles | Team Meteor will attack Vanhanen Castle right after rescuing Gossip Gardevoir. Elias will "escort" you out when you get in the living-room. You can still battle Radomus at this point, but if you follow Elias, you won't be able to until getting access to 7th Street
 | Luna | After defeating Bennett in Iolia Valley | Gate to Agate City gets opened after rescuing Luna from Subseven Sanctum |
+| Samson | After defeating Alistasia in Big Top | After receiving the Battle Pass from Titania in Fiore Mansion |
+| Charlotte | After talking to her in Calcenon City's east gate | Nothing |
+| Terra | After defeating Blake in Ametrine City and getting inside Glitch World | Nothing |
 
 ## Do gym leaders disappear?
 

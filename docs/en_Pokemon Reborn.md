@@ -40,20 +40,6 @@ Some rules to consider:
 | Easy HMs | Password `easyhms`, you don't need to teach a Pokémon a TMX to use it in the overworld as long you have the item and enough badges | `true`, `false` |
 | Starter | A mix of several passwords to customize your starter choice | `vanilla`, `eevee`, `vulpix`, `freestarter` |
 
-## What's the deal with passwords?
-
-As you (probably) know, the game has built-in passwords you can input, either at the start of the game during Ame's dialogue or using Data Chips. There even are randomization passwords, but they're handled on the game's side, which isn't compatible with AP's item randomization, or even Pokémon randomization in the case of a run using dexsanity.
-
-For the consistency of this APworld, and because I still have yet to test with potentially game-breaking passwords, I chose to ban passwords to make sure nothing would break the APworld's logic.
-
-To make sure this rule is enforced, Ame will wait for you to connect to the APworld at the start of the game, and you can't input a password in the PC. Data Chips are still part of the game's pool because they have other use than just passwords.
-
-Thankfully, not all passwords are game-breaking, so I still allowed a few of them to be injected in the game through your .yaml. Those are mainly QoL passwords, so they shouldn't affect the logic as much as others.
-
-As I will test with more passwords to make sure nothing is game-breaking, I might, instead of having a whitelist of non-game-breaking passwords, implement a blacklist of some passwords I'm 100% aren't compatible with AP. But passwords aren't a priority for now, so don't expect this change for now. 
-
-If you REALLY want a password to be added in the APworld, send me a message and I'll try to figure out a way to implement it. Or just force your way through your save file to turn it on, but I'm not responsible for any game or logic-breaking sequences that might occur.
-
 ## If I randomize badges, won't there be an issue with level caps?
 
 No, the vanilla game already handles it fine by computing based on the number of badges you own, no matter which one it is. If you have 1 badge, your level cap is set to 25, no matter if is Julia or Saphira's badge. And yes, this means you can theorically challenge Julia at level 100.

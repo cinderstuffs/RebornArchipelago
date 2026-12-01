@@ -29,7 +29,7 @@ If the mod gets updated, you'll need to redo these steps to get the latest versi
 
 No, I haven't, and you can literally check the code to make sure I didn't.
 
-Short answer for non-nerd people: the client needs a way to communicate with the game to trigger events, send items, etc, based on the game's internal state and memory. To do that, it opens a socket on port 47630 (a port that's rarely used). The game, through the mod, connects to it when you create or load a save file. Your antivirus is warning you about the socket creation, which you can safely accept.
+Basically, the client needs a way to communicate with the game to trigger events, send items, etc, based on the game's internal state and memory. To do that, it opens a socket on port 47630 (a port that's rarely used). The game, through the mod, connects to it when you create or load a save file. Your antivirus is warning you about the socket creation, which you can safely accept.
 
 Keep in mind this logic is the same used in some other AP installations, such as the BizHawk and SNES ones.
 

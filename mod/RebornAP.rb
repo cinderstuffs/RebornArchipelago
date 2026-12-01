@@ -1,25 +1,24 @@
 # RebornAP: connects Pokémon Reborn to the Archipelago "Pokemon Reborn Client" (protocol: see client.py).
 # Install: copy this file into <Reborn>/patch/Mods/ (loaded by Scripts/ScriptLoader.rb after the game scripts).
 #
-# A location is the event command that gives the vanilla item: "map:event:page:command" (data/checks.json
-# "game_keys"). pbExecuteScript records which script runs; the give functions (pbItemBall, pbReceiveItem,
-# $PokemonBag.pbStoreItem) and the badge line ($Trainer.badges[n]=true) then send the check instead.
-# Passwords come from the yaml only: set at Ame's question in the intro train, the PC menu is hidden.
+# Location key: "map:event:page:command" of the event command that gives the vanilla item (data/checks.json
+# "game_keys").
 require 'socket'
 require 'json'
 
 class PokemonGlobalMetadata # saved with the game
   attr_accessor :ap_item_index     # index of the next AP item to give
-  attr_accessor :ap_location_keys  # "map:event:page:command" => true: the AP locations, known while offline too
-  attr_accessor :ap_checked        # ids (keys while offline) of the locations collected, sent at each connection
-  attr_accessor :ap_seed           # seed last connected to
-  attr_accessor :ap_story_gates    # the story_gates option
+  attr_accessor :ap_location_keys  # "map:event:page:command" => true
+  attr_accessor :ap_checked        # location ids, or keys when collected offline
+  attr_accessor :ap_seed
+  attr_accessor :ap_story_gates
   attr_accessor :ap_withheld       # badge indexes of the leaders beaten whose story effects wait for the badge
-  attr_accessor :ap_fights_won     # badge indexes of the leaders beaten
-  attr_accessor :ap_gym_story      # badge index => the gym's own story value (gym_view)
-  attr_accessor :ap_railnet_return # [map, x, y, direction] to go back to after the Railnet cutscene
-  attr_accessor :ap_railnet_notice # RAILNET_NOTICE still to show
+  attr_accessor :ap_fights_won     # badge indexes
+  attr_accessor :ap_gym_story      # badge index => the gym's own story value
+  attr_accessor :ap_railnet_return # [map, x, y, direction]
+  attr_accessor :ap_railnet_notice
   attr_accessor :ap_magician_met
+  attr_accessor :ap_masks_done     # STORY_MASKS keys lifted
 end
 
 module RebornAP
@@ -33,84 +32,137 @@ module RebornAP
                  "Suspension Badge"]
   # Leaders for story_gates badge / both, by badge index:
   # - event: [map, event] of the fight; switch: the story switch it sets after the fight
-  # - point: when the gym opens in the story (from there the badge item opens the story, story_gates badge)
+  # - point: when the gym opens in the story
   # - after: what the event sets after a win, [[:switch / :var, id, value]...]
   # - door: [map, event, open page, locked page] of the gym door the switch locks, or nil
-  # - fight: the fight pages (kept while the story moved on without the fight); win: the page after a win
-  # - triggers: events of the same map that start the fight (kept on their first page with it)
+  # - fight: the fight pages; win: the page after a win
+  # - triggers: events of the same map that start the fight
   # - gym, when the gym has its own story steps (gym_view): [maps or [map, event], default value, value from which the
   #   steps go on after the win, optional [[:switch / :var, id]...] that read unset there]
   # - notice: message shown when the badge arrives once the point is reached
-  Leader = Struct.new(:event, :switch, :point, :after, :door, :fight, :win, :triggers, :gym, :notice) do
-    # [:var, id, value] of `after`: the story variable (gyms with their own steps)
+  # - shared: the event's other pages are another fight's (leader_at, leader_pages)
+  Leader = Struct.new(:event, :switch, :point, :after, :door, :fight, :win, :triggers, :gym, :notice, :shared) do
     def story_var = after.find { |kind, _, _| kind == :var }
   end
   HELD_GATES = ["badge", "both"].freeze # story_gates where a win without the badge is held back
+  RADOMUS = 7
+  SAMSON = 9
   LEADERS = {
-    # Julia: S62 First Badge, opens on S61 Gym Open
+    # Julia: S62 First Badge, S61 Gym Open
     0 => Leader.new([351, 1], 62, -> { $game_switches[61] }, [[:switch, 62, true]], nil, [0], 1, []),
-    # Florinia: S64 Second Badge, opens at E2 Story 19 (Amaria's scene in Obsidia Ward). After: S586 Pulse App, S592
-    # PULSE 5, E3 Story = 1 (Jasper Ward), S64. The door of the Onyx Trainers' School is "Locked." on S64
+    # Florinia: S64 Second Badge, V56 E2 Story, S586 Pulse App, S592 PULSE 5, V77 E3 Story; door of the Onyx Trainers'
+    # School
     1 => Leader.new([127, 2], 64, -> { $game_variables[56] >= 19 },
                     [[:switch, 586, true], [:switch, 592, true], [:var, 77, 1], [:switch, 64, true]], [125, 2, 0, 1],
                     [0], 1, []),
-    # Shelly: S134 Fourth Gym Done, opens at E4 Story 18 (she waits in Lapis Gym). After: E4 Story = 19, S134
+    # Shelly: S134 Fourth Gym Done, V92 E4 Story
     2 => Leader.new([182, 101], 134, -> { $game_variables[92] >= 18 }, [[:var, 92, 19], [:switch, 134, true]], nil,
                     [0], 1, []),
-    # Shade: S139 Fifth Badge, opens at E5 Story 28 (Charlotte asks to see him; the generators stay the gym's route).
-    # After: S139, which starts the Railnet cutscene (RAILNET_SCENE). Page 1 is an autorun: page 2, empty, after a win
+    # Shade: S139 Fifth Badge (starts RAILNET_SCENE), V104 E5 Story. Page 1 is an autorun, page 2 is empty
     3 => Leader.new([197, 30], 139, -> { $game_variables[104] >= 28 }, [[:switch, 139, true]], nil, [0], 2, []),
-    # Aya (fight on page 1, page 0 is Fern's): S179 Seventh Badge, opens at E7 Story 12 (Cain opens the gate to
-    # Byxbysion). After: S179, E7 Story = 16 (Cain's fight). Own steps: Ace of Diamonds 13, Lana's cutscene 14, Fern 15
+    # Aya (page 0 is Fern's fight): S179 Seventh Badge, V118 E7 Story
     4 => Leader.new([224, 2], 179, -> { $game_variables[118] >= 12 }, [[:switch, 179, true], [:var, 118, 16]], nil,
                     [0, 1], 2, [], [[223, 224, [209, 87]], 15, 16]),
-    # Serra: S207 Eighth Badge, opens at E8 Escort Bandaid 13 (Laura asks for the Herbal Extract) or E8 Story 14.
-    # S207 moves the PokéMart that sells it to the Chrysolia Region (notice). After: S207, E8 Story = 22. Own steps
-    # 14-21: the salon, the house, the Mirror Arena, El and Bennett leaving. V149 E9 Story and S254 Ninth Badge read
-    # unset there: their empty pages (Noel beaten first) would hide those scenes after a late win
+    # Serra: S207 Eighth Badge, V748 E8 Escort Bandaid, V123 E8 Story, V149 E9 Story, S254 Ninth Badge. Gym: the salon
+    # (239), the Mirror Arena (506), El and Bennett (271)
     5 => Leader.new([506, 55], 207, -> { $game_variables[748] >= 13 || $game_variables[123] >= 14 },
                     [[:switch, 207, true], [:var, 123, 22]], nil, [0], 1, [],
                     [[506, [239, 19], [239, 20], [239, 25], [239, 26], [239, 27], [239, 32], [239, 33], [271, 186],
                       [271, 187], [271, 188], [271, 189], [271, 191], [271, 192]], 18, 19, [[:var, 149], [:switch, 254]]],
                     "Word is that the Spinel Town PokéMart has reappeared in the Chrysolia Region."),
-    # Noel (fight on page 2): S254 Ninth Badge, opens at E9 Story 18. After: S504 off, S254, E9 Story = 19. The cove
-    # (Noel, Anna, Shelly the referee) stays at 18 until his gift sets 19: nobody leaves during the fight's words
+    # Noel (fight on page 2): S254 Ninth Badge, S504 Get outta here, V149 E9 Story. Gym: the cove (Noel, Anna, Shelly)
     6 => Leader.new([232, 12], 254, -> { $game_variables[149] >= 18 },
                     [[:switch, 504, false], [:switch, 254, true], [:var, 149, 19]], nil, [2], 3, [],
                     [[[232, 11], [232, 12], [232, 13]], 18, 18]),
-    # Radomus (page 1, an autorun started by the tiles ev39/44-46, is the fight): S283 Tenth Badge, opens at E10 Story
-    # 27 (doors of the challenge hall). After: S283, E10 Story = 42 (then Elias: ELIAS_SALON). Own steps 28-41: the
-    # chess puzzles (maps 313-318), and Cain in the castle hall, who would vanish in front of the player (GYM_LEAVE)
+    # Radomus (page 1: autorun started by the tiles ev39/44-46): S283 Tenth Badge, V150 E10 Story. Gym: the chess
+    # puzzles (maps 313-318), Cain in the castle hall (293 ev20)
     7 => Leader.new([315, 35], 283, -> { $game_variables[150] >= 27 },
                     [[:switch, 283, true], [:var, 150, 42]], nil, [0, 1], 2, [39, 44, 45, 46],
                     [[313, 314, 315, 316, 317, 318, [293, 20]], 40, 41]),
-    # Luna: S422 11th Badge (Agate City Checkpoint), opens on S435 Sanctum Chains (Ace of Hearts beaten). Her fight
-    # stays: it is the goal
+    # Luna (Agate City Checkpoint): S422 11th Badge, S435 Sanctum Chains
     8 => Leader.new([350, 2], 422, -> { $game_switches[435] }, [[:switch, 422, true]], nil, [0], 1, []),
+    # Samson (Big Top, page 0: autorun on E12 Story 12, his "Yes" backstage map 357 ev16; page 2 is Ciel's fight): S460
+    # 12th badge, V173 E12 Story; E12 Story 10: Titania's Battle Pass (Fiore Mansion map 362 ev28). Gym: Ringmaster in
+    # the arena (356 ev42), Alistasia (356 ev50), Samson backstage (357 ev16); V184 E13 Story, S499 13th Badge, V193 E14
+    # Story
+    9 => Leader.new([356, 43], 460, -> { $game_variables[173] >= 10 }, [[:switch, 460, true], [:var, 173, 13]], nil,
+                    [0], 1, [], [[[356, 42], [356, 43], [356, 50], [357, 16]], 10, 13,
+                                 [[:var, 184], [:switch, 499], [:var, 193]]],
+                    nil, true),
   }
-  # Events that read the leader's switch as off while its fight is kept (story_gates badge): Yureyu Power Plant's
-  # lights and Factory field stay dark and flickering until Shade's fight, as in vanilla
+  # [map, event] => badge index: reads the leader's switch as off while its fight is kept (Yureyu Power Plant's lights,
+  # Factory field)
   FIGHT_VIEW = { [197, 4] => 3, [198, 3] => 3, [198, 16] => 3 }
-  # Vanhanen Castle: its doors fade in to a blackout tone once S283 Tenth Badge is on (end of Radomus' fight). Lit
-  # instead once the castle reopens (E11 Story >= 5) and, story_gates badge, while S283 came from the badge
-  # (castle_lit?)
+  # Vanhanen Castle: its doors fade in to CASTLE_DARK once S283 is on. CASTLE_REOPENED: V159 E11 Story
   CASTLE_MAPS = [292, 293, 313, 314, 315, 316, 317, 318]
   CASTLE_DARK = [-187, -187, -119, 187]
   CASTLE_REOPENED = 5
-  # [map, event] of a gym's steps => when it leaves them: Cain in the castle hall once Elias starts E11 (E11 Story >= 1)
-  GYM_LEAVE = { [293, 20] => -> { $game_variables.__ap_get_variable(159) >= 1 } }
-  # Elias (map 293 ev26, autorun on S456 Freeze protect & S283) starts E11. In vanilla the player sets S456 leaving
-  # Radomus' room and meets him in the castle salon; an autorun starts wherever the player stands on its map, so when
-  # S283 comes from the badge the mod sets S456 once the player is in the salon, not in the entrance hall (call_elias)
+  # [map, event] of a gym's steps => when it leaves them (293 ev20 Cain; V159 E11 Story)
+  GYM_LEAVE = { [293, 20] => -> { real_var(159) >= 1 } }
+  # Elias: map 293 ev26, autorun on S456 Freeze protect & S283
   ELIAS_SALON = [293, 14] # map, first row past the entrance hall
   ELIAS_SWITCH = 456
+  # V193 E14 Story (Blake's fight: 30), S520 14th Badge (Terra), S581 15th badge (Ciel)
+  CALCENON_LATER = [[:var, 193, 0], [:switch, 520, false], [:switch, 581, false]].freeze
+  # Values the events read instead of the real ones (gym_value) while a mask is on:
+  # - events: maps or [map, event]; values: [[:switch / :var, id, value read]...]
+  # - done: off while it holds (nil: never); left: off for good once it holds and the player is off that map (latched in
+  #   ap_masks_done)
+  STORY_MASKS = {
+    # Aya on Ametrine Mountain 2F (map 390 ev25 sets E13 Story 6): S483 Avalugg Clear sends these entrances to map 364
+    aya: { events: [[358, 238], [361, 1], *(12..18).map { |e| [366, e] }, *(2..8).map { |e| [375, e] }],
+           values: [[:switch, 483, false]], done: -> { real_var(184) >= 6 } },
+    # maps 413 Calcenon City, 418 Calcenon Checkpoint, 419 Calcenon Gym; S499 13th Badge (Charlotte)
+    calcenon: { events: [413, 418, 419], values: CALCENON_LATER, left: 419,
+                done: -> { real_switch(499) } },
+    # map 417 Anna's house; 417 ev15 self switch A: her HM06 Dive scene seen
+    anna: { events: [417], values: CALCENON_LATER, left: 417,
+            done: -> { masks_done.include?(:calcenon) && $game_self_switches[[417, 15, "A"]] } },
+    # Calcenon Checkpoint attendant (418 ev8), who repairs the Route 3 stairway (S486 Checkpoint) once S499 is on
+    stairway: { events: [[418, 8]], values: [[:switch, 499, true]] },
+    # Samson backstage (357 ev16) while glitch_window? and he is not beaten: V193 E14 Story read 30, his page 6 without
+    # a sprite (as after Ametrine City in the game). Before samson: the first value of a variable wins, over the arena's
+    # gym view as well
+    samson_pause: { events: [[357, 16]], values: [[:var, 193, 30]],
+                    done: -> { !glitch_window? || fight_won?(SAMSON) } },
+    # Ciel backstage (357 ev36: page 0 her "Yes", V276 E15 Story 37; page 1 autorun after her win, 39) while
+    # glitch_window?: no page
+    ciel_pause: { events: [[357, 36]], values: [[:var, 276, 0]],
+                  done: -> { !glitch_window? || real_var(276) >= 39 } },
+    # Samson backstage (357 ev16): pages 0-1 his "Yes" (E12 Story 12, then his fight in the arena), page 2 Terra's scene
+    # after his win (sets 14), pages 4-6 on V184 E13 Story 5 (Titania at Celestinine Cascade), S499 13th Badge, V193 E14
+    # Story 30 (end of Ametrine City)
+    samson: { events: [[357, 16]], values: [[:var, 184, 0], [:switch, 499, false], [:var, 193, 0]], left: 357,
+              done: -> { real_var(173) >= 14 } },
+    # Big Top arena (356 ev43): page 0 Samson's fight (E12 Story 12), page 2 Ciel's (V276 E15 Story 38, from her "Yes"
+    # backstage), page 3 after her win (39); badge 9: Samson
+    arena: { events: [[356, 43]], values: [[:var, 276, 0]],
+             done: -> { fight_won?(SAMSON) || real_var(276) < 39 } },
+    # Fiore Mansion 362, on V276 E15 Story 32 (Solaris' scene at Celestinine Cascade, 359 ev6): Titania (ev37: page 0
+    # her HM03 Surf on S460, sets V184 E13 Story 4) goes to an empty page; the mansion fight (ev40, autorun) moves the
+    # player to the copy 508 and sets S579 Fiore Fissure, whose doors lead there from then on
+    titania: { events: [[362, 37], [362, 40]], values: [[:var, 276, 0]], left: 362,
+               done: -> { real_var(184) >= 4 } },
+    # Samson backstage (357 ev15, the only way into the Glitch World, map 446) while glitch_window?: pages 2-3 send the
+    # player there, from V193 E14 Story 31 (Samson's scene after Ametrine City, 357 ev21); page 4 (autorun, 44: Terra
+    # beaten in the Champion Room 456 ev3) sets 45. V276 E15 Story 2 (Water Treatment Center, 467 ev14) brings an empty
+    # page 6, 34 (after the mansion fight) page 7 where Ciel gives the Battle Pass 3 (sets 37). Page 0 is Terra, page 1
+    # (V173 E12 Story 14: she runs off in the scene after Samson's win, 357 ev16 page 2) has no sprite
+    glitch: { events: [[357, 15]], values: [[:var, 276, 0], [:var, 173, 14]], done: -> { !glitch_window? } },
+  }.freeze
+  STORY_MASK_EVENTS = STORY_MASKS.flat_map { |key, mask| mask[:events].map { |e| [e, key] } }
+                                 .group_by(&:first).transform_values { |pairs| pairs.map(&:last) }.freeze
+  # Avalugg of Ametrine Mountain 2F (map 432, reached by Dive from map 390); S483 Avalugg Clear
+  AVALUGG = [432, 1]
+  AVALUGG_CLEAR = 483
   LEADER_EVENTS = LEADERS.to_h { |n, leader| [leader.event, n] }
+  LEADER_AFTER = LEADERS.values.flat_map(&:after).uniq.freeze
   LEADER_TRIGGERS = LEADERS.flat_map { |n, leader| leader.triggers.map { |e| [[leader.event[0], e], n] } }.to_h
   LEADER_DOORS = LEADERS.select { |_, leader| leader.door }.to_h { |n, leader| [leader.door[0, 2], n] }
   # a map (all its events) or [map, event] => badge index of the gym whose own steps it follows
   GYM_EVENTS = LEADERS.select { |_, leader| leader.gym }.flat_map { |n, leader| leader.gym[0].map { |m| [m, n] } }.to_h
   # [map, event] => [badge index, first line of a box => box said instead] while a gym's steps remain (gym_text).
-  # Serra's house: with the Rime Badge, the PokéMart already left her roof for the Chrysolia Region
+  # 239 ev19: Serra in her house
   GYM_TEXTS = {
     [239, 19] => [5, {
       "Honestly, all we can do might be to hope that it" => "Then again, you already carry the Rime Badge, don't you?",
@@ -118,20 +170,17 @@ module RebornAP
         "In that case, the PokéMart has no reason to stay on my roof. You should find it in the Chrysolia Region.",
     }],
   }
-  # Railnet cutscene (map 196 ev26, autorun on S139): in vanilla Shade's fight leaves the player at (26,9) beside it,
-  # and it ends with a transfer to Shade, whose autorun sets RAILNET_SHADE; its rocks then block the tunnel. When S139
-  # comes from the Omen Badge, the mod plays it once the player is free, on foot and off map 196 (railnet_trip), brings
-  # them back where they were instead of to Shade (railnet_return), then shows RAILNET_NOTICE
+  # Railnet cutscene: map 196 ev26, autorun on S139. It ends with a transfer to Shade (map 197), whose autorun sets
+  # RAILNET_SHADE. RAILNET_SPOT: where Shade's fight leaves the player
   RAILNET_SCENE = [196, 26]
   RAILNET_SPOT = [26, 9]
   RAILNET_SHADE = [197, [[:var, 107, 3], [:switch, 156, false], [:switch, 2116, true]]]
   RAILNET_LEADER = 3
   RAILNET_NOTICE = "Word is that Cain is waiting for you at the entrance of Jasper Ward."
-  # where Jasper Stairway leaves the player, one row above the tiles that set E6 Story 3 -> 4 (Cain, map 130 ev24)
+  # [map, x range, y]: the row above the tiles that set V107 E6 Story 3 -> 4 (map 130 ev24 Cain)
   CAIN_ENTRANCE = [130, 49..55, 37]
   CAIN_STORY = 107
-  # Crystal Key (progressive AP item): the nth copy is CRYSTALPLUG<n>, which replaces the previous one; an event that
-  # tests a crystal accepts a higher one (Vanhanen Labyrinth map 292 ev38 tests CRYSTALPLUG1 only)
+  # Crystal Key (progressive): the nth copy is CRYSTALPLUG<n>, which replaces the previous one
   CRYSTAL_KEY = :CRYSTALKEY
   CRYSTALS = [:CRYSTALPLUG1, :CRYSTALPLUG2, :CRYSTALPLUG3, :CRYSTALPLUG4]
   CRYSTAL_SCRIPT = /\A\s*\$PokemonBag\.pbQuantity\(:CRYSTALPLUG(\d)\)\s*>\s*0\s*\z/
@@ -141,28 +190,26 @@ module RebornAP
   OWNED_SCRIPT = /\A\s*\$PokemonBag\.pbQuantity\(:(\w+)\)\s*>\s*0\s*\z/
   # Intro Train, Ame: her first Yes/No choice asks for passwords
   AME = [667, 8]
-  # set only at Ame's question: the Grand Hall reads them when the starter is chosen
+  # the Grand Hall reads them when the starter is chosen
   START_PASSWORDS = ["eeveepls", "vulpixpls", "freestarter"]
-  # Texts about the vanilla item after a give that was a check (the AP message told what was found), and their Yes / No
-  # question (answered "No"): Iolia Valley crystals (the Crystal Key decides), Spinel Town Exp. All (asked when the AP
-  # Exp. All arrives: EXP_ALL)
+  # [map, event] => texts about the vanilla item skipped after a give that was a check, then their Yes / No question
+  # answered "No": Iolia Valley crystals, Spinel Town Exp. All
   CHECK_TEXTS = {
     [335, 157] => /\AGreen Crystals can now be activated/,
     [335, 158] => /\ABlue Crystals can now be activated/,
     [343, 3] => /\APurple Crystals can now be activated/,
     [242, 42] => /new models|levelling to the point|\ANifty|turn the EXP All on/
   }
-  # Exp. All received from AP: the question of the Spinel Town event (S1181 EXP All On, item swapped as it does)
+  # [item off, item on, S1181 EXP All On] of the Spinel Town event's question
   EXP_ALL = [:EXPALLOFF, :EXPALL, 1181]
-  # Repeated give (7th Street Ability Capsule seller, 324 ev12: one more shard each time, 1 to 3): the 2nd, 3rd...
-  # gives are checks of their own, game keys "<key>#2", "<key>#3"; once all of them are collected the give is vanilla
+  # Repeated give (7th Street Ability Capsule seller, 324 ev12): game keys "<key>", "<key>#2", "<key>#3"
   REPEAT_MARK = "#"
-  # Hyde (7th Street, trainer) stands on the only tile from which the hidden Exp. Candy XL is picked up, and goes back
-  # there at each map load. Once beaten, he moves to `spot` and stays there
+  # Hyde (7th Street trainer) stands on the only tile from which the hidden Exp. Candy XL is picked up, and goes back
+  # there at each map load
   HYDE = { event: [325, 4], spot: [29, 12], end_script: "pbTrainerEnd",
            text: "Aight, aight, I'm movin'... Don't harsh my vibe, buddy." }
-  # Agate Circus: the police (map 365 ev8/9) keep the player in until E18 Story 51; map 298 ev8 leads back in
-  MAGICIAN = { map: 355, x: 40, y: 25, direction: 2, sprite: "trchar028", name: "AP Magician", gone: [391, 51],
+  # Agate Circus; gone: V391 E18 Story
+  MAGICIAN = { map: 355, x: 40, y: 25, direction: 2, sprite: "trchar180", name: "AP Magician", gone: [391, 51],
                sound: "PRSFX- Teleport" }
   MAGICIAN_POKEMON = { x: 41, y: 25, direction: 2, sprite: "pkmn_alakazam", name: "AP Magician Alakazam",
                        step_anime: true, cry: "065Cry" }
@@ -170,8 +217,7 @@ module RebornAP
   MAGICIAN_MOVED = [{ event: 44, x: 42, y: 27, direction: 4 }, { event: 106, x: 42, y: 28 }]
   # common event "Center Clear": removes the partners (Aya)
   CENTER_CLEAR = 10
-  # the Fly points of Reborn City lead to the restored maps (519+), reached only after S479 City Restore.
-  # restored map => [pre-restore map, x, y]
+  # S479 City Restore; restored map => [pre-restore map, x, y]
   CITY_RESTORE = 479
   PRE_RESTORE_FLY = {
     519 => [29, 35, 46],  # Opal Ward
@@ -195,7 +241,7 @@ module RebornAP
     ask_again: "Back for another disappearing act?",
     cancel: "Suit yourself. I'll be right here, waiting for my next volunteer.",
     go: "Alakazam, Teleport!",
-    tauros: "Your Pokémon won't fit in my hat, I'm afraid. Get off it first, will you?",
+    tauros: "Alakazam can't make something that big disappear. Get off your Pokémon first, will you?",
     partner: "Alakazam can only send one person at a time. Come back alone!",
     pokemon: "ALAKAZAM: Kazaaam!",
   }
@@ -210,12 +256,13 @@ module RebornAP
   @resync_needed = false
   @scripts = []         # event scripts being run: [map, event, page, first command, last command, list]
   @vanilla = 0          # > 0 while a vanilla give function runs (its inner pbStoreItem is not a location)
-  @sent_map = nil       # map id last sent to the client
-  @story = nil          # "switches" / "variables" ids from "init" (data/story.json), read for PopTracker
-  @sent_story = nil     # their values last sent to the client
+  @sent_map = nil
+  @story = nil          # "switches" / "variables" ids from "init" (data/story.json)
+  @sent_story = nil
   @passwords = nil      # password => value from "init" (exppercent: Exp_Percent or nil)
   @check_event = nil    # [map, event] of the running event once one of its gives sent a check (CHECK_TEXTS)
-  @announced = {}       # location id => true: the check showed the player their own item it held (not said again)
+  @collected = false    # the running script's give sent a check (skip_received_text)
+  @announced = {}       # location id => true: the check already showed the player their own item
 
   def self.log(text)
     File.open(LOG_FILE, "ab") { |f| f.write("[#{Time.now.strftime('%H:%M:%S')}] #{text}\n") }
@@ -234,13 +281,13 @@ module RebornAP
     railnet_notice
     meet_cain
     call_elias
+    lift_story_masks
   rescue StandardError => e
     log("update error: #{e.class}: #{e.message}\n#{e.backtrace.first(5).join("\n")}")
   end
 
   # --- connection ---
 
-  # connects (every RETRY_SECONDS) and reads what the client sent
   def self.pump
     try_connect if !@socket && Time.now.to_f >= @next_connect
     poll if @socket
@@ -277,9 +324,9 @@ module RebornAP
 
   def self.poll
     loop do
-      chunk = @socket.read_nonblock(65536, @read_buffer, exception: false) # one buffer, not 64 KiB per frame
+      chunk = @socket.read_nonblock(65536, @read_buffer, exception: false)
       break if chunk == :wait_readable
-      return disconnect if chunk.nil? # closed by the client
+      return disconnect if chunk.nil?
 
       @buffer << chunk
     end
@@ -297,15 +344,15 @@ module RebornAP
     log("message not handled: #{e.class}: #{e.message}: #{line[0, 200]}\n#{e.backtrace.first(5).join("\n")}")
   end
 
-  # The client writes the map in the AP data storage: the PopTracker pack opens its tab.
+  # The client writes it in the AP data storage, read by the PopTracker pack
   def self.send_map
-    map_id = $game_map && $game_map.map_id
+    map_id = $game_map&.map_id
     return if !map_id || map_id == @sent_map
 
     @sent_map = map_id if send_msg("cmd" => "map", "id" => map_id)
   end
 
-  # The client writes them in the AP data storage: the PopTracker pack shows the missable checks they closed.
+  # The client writes them in the AP data storage, read by the PopTracker pack
   def self.send_story
     return unless @story && $game_switches && $game_variables
 
@@ -330,11 +377,10 @@ module RebornAP
       $PokemonGlobal.ap_story_gates = options["story_gates"] || "leader"
       @passwords = options["passwords"] || {}
       @ap_ready = true
-      apply_passwords(false) if $game_map && $game_map.map_id != AME[0] # Ame sets them in the intro train
+      apply_passwords(false) if $game_map && $game_map.map_id != AME[0]
       @resync_needed = true
       log("init: #{msg['locations'].length} locations, seed #{msg['seed']}, slot #{msg['slot']}, " \
           "story_gates #{$PokemonGlobal.ap_story_gates}")
-      # a save connected to another seed: its item index counts the other seed's items, the new seed's are all due
       seed = msg["seed"].to_s
       if $PokemonGlobal.ap_seed && $PokemonGlobal.ap_seed != seed && ($PokemonGlobal.ap_item_index || 0) > 0
         log("save of seed #{$PokemonGlobal.ap_seed}: the items of seed #{seed} are given from the first")
@@ -351,8 +397,6 @@ module RebornAP
 
   # --- passwords ---
 
-  # The yaml decides: the switch of each password sent takes its value (the other passwords are not touched).
-  # exppercent: Exp_Percent, nil = off.
   def self.apply_passwords(game_start)
     on = []
     @passwords.each do |name, value|
@@ -375,9 +419,7 @@ module RebornAP
   end
 
   # [map, event] the interpreter runs (or ran last: it keeps them once the event ended)
-  def self.event_of(interpreter)
-    [interpreter.instance_variable_get(:@map_id), interpreter.instance_variable_get(:@event_id)]
-  end
+  def self.event_of(interpreter) = [interpreter.map_id, interpreter.event_id]
 
   # "map:event:page:command", as in checks.json
   def self.key_of(map_id, event_id, page, index) = "#{map_id}:#{event_id}:#{page}:#{index}"
@@ -386,13 +428,12 @@ module RebornAP
     event_of(interpreter) == AME && command.indent == 0 && command.parameters[0] == ["Yes", "No"]
   end
 
-  # Ame's question: wait until the client sent the passwords (the starter ones must be set before the Grand Hall)
   def self.wait_for_passwords
     return if @ap_ready && @passwords
 
     log("Ame waits for the client")
     window = Kernel.pbCreateMessageWindow
-    # \wtnp[0]: shown at once without waiting for a key (the game's patch download message does the same)
+    # \wtnp[0]: shown at once without waiting for a key
     Kernel.pbMessageDisplay(window, _INTL("Waiting for Archipelago...\\wtnp[0]"), false, tts: false)
     until @ap_ready && @passwords
       Graphics.update
@@ -408,10 +449,9 @@ module RebornAP
 
   # Where the event script about to run is: [map, event, page, first command, last command, list], or nil.
   def self.script_position(interpreter)
-    list = interpreter.instance_variable_get(:@list)
-    index = interpreter.instance_variable_get(:@index)
-    event_id = interpreter.instance_variable_get(:@event_id)
-    map_id = interpreter.instance_variable_get(:@map_id)
+    list = interpreter.list
+    index = interpreter.index
+    map_id, event_id = event_of(interpreter)
     return nil if !list || !index || !event_id || event_id <= 0 || map_id != $game_map.map_id
 
     event = $game_map.events[event_id]
@@ -429,7 +469,7 @@ module RebornAP
   def self.ap_key?(key)
     return @locations.key?(key) if @ap_ready
 
-    keys = $PokemonGlobal && $PokemonGlobal.ap_location_keys
+    keys = $PokemonGlobal&.ap_location_keys
     keys.is_a?(Hash) && keys.key?(key)
   end
 
@@ -447,8 +487,7 @@ module RebornAP
     repeat_key((found || keys.first)[0])
   end
 
-  # Repeated give (REPEAT_MARK): the first of "<key>", "<key>#2", "<key>#3"... not collected yet, nil once all are
-  # (vanilla give). Any other give: its key.
+  # Repeated give (REPEAT_MARK): the first key not collected yet, nil once all are
   def self.repeat_key(key)
     return key unless ap_key?("#{key}#{REPEAT_MARK}2")
 
@@ -475,7 +514,7 @@ module RebornAP
     @scripts.push(pos)
     @collected = false
     text = script.to_s
-    n = pos && LEADER_EVENTS[pos[0, 2]]
+    n = pos && leader_at(*pos[0, 3])
     key = !n && badge_key(text)
     owned = pos && text.match(OWNED_SCRIPT)
     owned_key = owned && own_give_key(pos, owned[1])
@@ -498,8 +537,7 @@ module RebornAP
     @scripts.pop
   end
 
-  # Hyde beaten (HYDE): he says he moves and walks to his spot, down then along the row (he faces right, so the player
-  # is on his row; if the player came from below, he goes right first)
+  # Hyde faces right: the player stands on his row, or below him
   def self.step_aside(pos)
     map_id, event_id, = pos
     event = $game_map.events[event_id]
@@ -513,11 +551,10 @@ module RebornAP
             end
     Kernel.pbMessage(_INTL(HYDE[:text]))
     pbMoveRoute(event, route)
-    pbWait(1) while event.move_route_forcing # the event goes on once he is there
+    pbWait(1) while event.move_route_forcing
     log("Hyde steps aside to #{[event.x, event.y].inspect} (spot #{[tx, ty].inspect})")
   end
 
-  # Map loaded: Hyde, once beaten, is back on his spot
   def self.event_placed(event, map_id)
     return if [map_id, event.event.id] != HYDE[:event] || !$game_self_switches ||
               !$game_self_switches[[map_id, event.event.id, "A"]]
@@ -525,7 +562,6 @@ module RebornAP
     event.moveto(*HYDE[:spot])
   end
 
-  # A Show Text box of CHECK_TEXTS, after the event's give sent a check: not said
   def self.skip_text?(map_id, event_id, text)
     rx = CHECK_TEXTS[[map_id, event_id]]
     return false if !rx || @check_event != [map_id, event_id] || !text.to_s.match?(rx)
@@ -534,15 +570,12 @@ module RebornAP
     true
   end
 
-  # The Yes / No question after a skipped text (Spinel Town Exp. All): "No", without showing it
   def self.skip_choice?(map_id, event_id, choices)
     CHECK_TEXTS.key?([map_id, event_id]) && @check_event == [map_id, event_id] && choices == ["Yes", "No"]
   end
 
-  # An event that gives an item only when the player does not have it yet (Membership Card: "IF SCRIPT
-  # $PokemonBag.pbQuantity(:MEMBERSHIPCARD)>0", give in the ELSE branch): the AP item may already be in the bag, which
-  # would make the check impossible. The test answers whether the check was sent instead: no -> the event gives (sends
-  # the check), yes -> the event acts as if the player had the item. Key of the AP give of `item` in the same page.
+  # An event that gives an item only when the bag has none (Membership Card: "IF SCRIPT
+  # $PokemonBag.pbQuantity(:MEMBERSHIPCARD)>0", give in the ELSE branch): key of the AP give of `item` in the same page
   def self.own_give_key(pos, item)
     map_id, event_id, page, = pos
     event = $game_map.events[event_id]
@@ -558,23 +591,22 @@ module RebornAP
   end
 
   def self.collected?(key)
-    checked = ($PokemonGlobal && $PokemonGlobal.ap_checked) || []
+    checked = $PokemonGlobal&.ap_checked || []
     loc = @ap_ready ? @locations[key] : nil
     return checked.include?(key) unless loc
 
     checked.include?(loc["id"]) || (loc["keys"] & checked).any?
   end
 
-  # A give replaced in a script command ($PokemonBag.pbStoreItem, the badge line) is announced by the event itself in
-  # the next commands: sound, then "\PN received 5 Poké Balls!". Skip both: the AP message already played the sound
-  # and told what was found.
+  # A give in a script command ($PokemonBag.pbStoreItem, the badge line) is announced by the next commands: Play SE,
+  # then "\PN received 5 Poké Balls!"
   def self.skip_received_text(interpreter)
-    list = interpreter.instance_variable_get(:@list)
-    index = interpreter.instance_variable_get(:@index)
+    list = interpreter.list
+    index = interpreter.index
     return unless list && index && [355, 655].include?(list[index].code) # not an IF SCRIPT (command_111)
 
-    se = list[index + 1] && list[index + 1].code == 250 ? list[index + 1] : nil # Play SE
-    i = se ? index + 2 : index + 1
+    i = index + 1
+    i += 1 if list[i]&.code == 250 # Play SE
     return unless list[i] && list[i].code == 101 && list[i].parameters[0].to_s.match?(RECEIVED_TEXT)
 
     i += 1
@@ -583,7 +615,6 @@ module RebornAP
     log("vanilla text skipped: #{list[index + 1..i - 1].map(&:code).inspect}")
   end
 
-  # A give hook (pbStoreItem, pbItemBall, pbReceiveItem): the AP check of the running script, else the vanilla give
   def self.give(item, &vanilla_give)
     key = give_key(item)
     key ? collect(key) : vanilla(&vanilla_give)
@@ -596,8 +627,7 @@ module RebornAP
     @vanilla -= 1
   end
 
-  # Replaces the vanilla give: sends the check (now, or at the next connection). Returning true lets the event go on
-  # as if the item was received (self switch, story switches set only when the gift succeeded...).
+  # true: the event goes on as if the item was received
   def self.collect(key)
     @collected = true
     pos = @scripts.last
@@ -629,11 +659,9 @@ module RebornAP
   PLAIN = { "\\" => "\\\\", "&" => "&amp;", "<" => "&lt;", ">" => "&gt;" }.freeze
   def self.plain(text) = text.to_s.gsub(/[\\&<>]/, PLAIN)
 
-  # Sends every AP location collected in this save: recorded ones (also while offline) and item balls taken before
-  # the save was ever connected (vanilla item, self switch A on).
+  # Item balls taken before the save was ever connected: self switch A on
   def self.resync
     @resync_needed = false
-    # offline checks were recorded by key: now that the locations are known, keep their id
     $PokemonGlobal.ap_checked = ($PokemonGlobal.ap_checked || []).map do |entry|
       entry.is_a?(String) && @locations[entry] ? @locations[entry]["id"] : entry
     end.uniq
@@ -653,24 +681,21 @@ module RebornAP
 
   # --- story gates (story_gates badge / both) ---
 
-  # story_gates badge: the badge item opens the story at the leader's point
-  def self.badge_gates? = $PokemonGlobal && $PokemonGlobal.ap_story_gates == "badge"
+  def self.badge_gates? = $PokemonGlobal&.ap_story_gates == "badge"
 
-  # story_gates badge / both: a win without the badge is held back
-  def self.held_gates? = $PokemonGlobal && HELD_GATES.include?($PokemonGlobal.ap_story_gates)
+  def self.held_gates? = HELD_GATES.include?($PokemonGlobal&.ap_story_gates)
 
   def self.gym_stories = ($PokemonGlobal.ap_gym_story ||= {})
 
   def self.fights_won = ($PokemonGlobal.ap_fights_won ||= [])
 
-  # A win without the badge item: the leader's `after` is held back until the badge arrives (story_due). Only
-  # while the leader's own event runs (S586 Pulse App is also set in the Grand Hall; the map's interpreter keeps the ids
-  # of the last event once it ended)
+  # Only while the leader's own event runs: S586 Pulse App is also set in the Grand Hall
   def self.withhold?(kind, id, value)
-    return false unless held_gates? && $Trainer
+    return false unless held_gates? && $Trainer && LEADER_AFTER.include?([kind, id, value]) && pbMapInterpreterRunning?
 
     interp = pbMapInterpreter
-    n = interp && interp.running? && LEADER_EVENTS[event_of(interp)]
+    pos = script_position(interp)
+    n = leader_at(*event_of(interp), pos && pos[2])
     return false if !n || $Trainer.badges[n] || !LEADERS[n].after.include?([kind, id, value])
 
     $PokemonGlobal.ap_withheld = withheld_leaders | [n]
@@ -679,17 +704,21 @@ module RebornAP
     true
   end
 
-  # badge indexes of the leaders beaten whose story effects wait for the badge
-  def self.withheld_leaders
-    $PokemonGlobal.ap_withheld || []
+  def self.withheld_leaders = ($PokemonGlobal.ap_withheld ||= [])
+
+  # Badge index of the leader whose page this is (page nil: unknown), or nil
+  def self.leader_at(map_id, event_id, page)
+    n = LEADER_EVENTS[[map_id, event_id]]
+    return n if !n || !LEADERS[n].shared || page.nil?
+
+    LEADERS[n].fight.include?(page) || LEADERS[n].win == page ? n : nil
   end
 
-  # A leader beaten without the badge: no rematch (the event shows its page after a win) and the gym door locked
   def self.waiting_for_badge?(n)
     n && $PokemonGlobal && withheld_leaders.include?(n) && !$Trainer.badges[n]
   end
 
-  # A copy of a page without its conditions, to show it while the switch that shows it is held back
+  # A copy of the page without its conditions
   def self.unconditional_page(pages, index)
     @unconditional_pages ||= {}
     @unconditional_pages[pages[index].object_id] ||= Marshal.load(Marshal.dump(pages[index])).tap do |page|
@@ -698,19 +727,27 @@ module RebornAP
     end
   end
 
-  # Pages an event picks from instead of its own (nil: its own): the leader's page after a win while waiting for the
-  # badge (no rematch), the fight pages while the story moved on without the fight, the triggers' first page, the door
+  # Pages an event picks from instead of its own (nil: its own)
   def self.leader_pages(map_id, event)
+    return [] if [map_id, event.id] == AVALUGG && real_switch(AVALUGG_CLEAR)
+
     pages = event.pages
     n = LEADER_EVENTS[[map_id, event.id]]
     return [unconditional_page(pages, LEADERS[n].win)] if waiting_for_badge?(n)
-    return LEADERS[n].fight.map { |i| pages[i] } if keep_fight_page?(n)
+    return kept_pages(LEADERS[n], pages) if keep_fight_page?(n)
     return pages[0, 1] if keep_fight_page?(LEADER_TRIGGERS[[map_id, event.id]])
 
     door_pages(LEADER_DOORS[[map_id, event.id]], pages)
   end
 
-  # The gym door: locked while the leader waits for the badge (as after a vanilla win), open while the fight is kept
+  # the event picks the last page whose conditions hold
+  def self.kept_pages(leader, pages)
+    fight = leader.fight.map { |i| pages[i] }
+    return fight unless leader.shared
+
+    pages.reject.with_index { |_, i| leader.fight.include?(i) } + fight
+  end
+
   def self.door_pages(n, pages)
     return nil unless n
 
@@ -720,10 +757,8 @@ module RebornAP
     keep_fight_page?(n) ? [unconditional_page(pages, open)] : nil
   end
 
-  # Whether the badge opens leader n's story now (story_gates badge / both), nil if not:
-  # - :held, a win without the badge, held back (withhold?), now that the badge is there;
-  # - :point, story_gates badge: the badge, and the story reached the leader's point without the fight. Not before the
-  #   point: an early S134 would turn earlier events to their late pages
+  # Whether the badge opens leader n's story now, nil if not: :held (a win held back by withhold?) or :point (the story
+  # reached the leader's point without the fight)
   def self.story_due(n)
     leader = LEADERS[n]
     return nil if !held_gates? || !$Trainer || !$Trainer.badges[n] || $game_switches[leader.switch]
@@ -732,17 +767,20 @@ module RebornAP
     :point if badge_gates? && !fight_won?(n) && leader.point.call
   end
 
-  # The badge opens the story where it is due (story_due). Shade's comes with the Railnet cutscene: railnet_trip
+  # Shade's story: railnet_trip
   def self.open_story_gates
     return unless held_gates? && can_give_items?
 
-    LEADERS.each_key { |n| open_story(n) if n != RAILNET_LEADER && story_due(n) }
+    LEADERS.each_key do |n|
+      due = n != RAILNET_LEADER && story_due(n)
+      open_story(n, due) if due
+    end
   end
 
-  # Sets the leader's `after`; a gym with its own steps keeps its value (the fight stays available)
-  def self.open_story(n)
+  # due: story_due(n)
+  def self.open_story(n, due)
     leader = LEADERS[n]
-    held = story_due(n) == :held
+    held = due == :held
     $PokemonGlobal.ap_withheld = withheld_leaders - [n]
     gym_stories[n] = $game_variables[leader.story_var[1]] if leader.gym && !held
     set_story(leader.after)
@@ -762,19 +800,19 @@ module RebornAP
     $game_map.need_refresh = true
   end
 
-  # Shade's story (S139, story_due) plays the Railnet cutscene (RAILNET_SCENE): the player is free, on foot, off map 196
   def self.railnet_trip
-    return unless story_due(RAILNET_LEADER) && can_give_items?
+    due = story_due(RAILNET_LEADER)
+    return unless due && can_give_items?
     return if $game_map.map_id == RAILNET_SCENE[0]
     return if $PokemonGlobal.surfing || $PokemonGlobal.diving || $PokemonGlobal.lavasurfing
 
     $PokemonGlobal.ap_railnet_return = [$game_map.map_id, $game_player.x, $game_player.y, $game_player.direction]
-    open_story(RAILNET_LEADER)
+    open_story(RAILNET_LEADER, due)
     log("Railnet cutscene, back to #{$PokemonGlobal.ap_railnet_return.inspect} after it")
     transfer_player(RAILNET_SCENE[0], *RAILNET_SPOT, 8)
   end
 
-  # Moves the player as Fly does (fade out, transfer, fade in); the block runs once the screen is dark
+  # As Fly does; the block runs once the screen is dark
   def self.transfer_player(map_id, x, y, direction)
     pbFadeOutIn(99999) do
       yield if block_given?
@@ -788,16 +826,14 @@ module RebornAP
     end
   end
 
-  # Transfer Player of the Railnet cutscene played by the Omen Badge: back where the player was (the parameters of the
-  # transfer to use instead, nil: the event's own)
+  # The Transfer Player parameters to use instead, nil: the event's own
   def self.railnet_return(map_id, event_id, parameters)
-    back = $PokemonGlobal && $PokemonGlobal.ap_railnet_return
+    back = $PokemonGlobal&.ap_railnet_return
     return nil if !back || [map_id, event_id] != RAILNET_SCENE || parameters[0, 2] != [0, RAILNET_SHADE[0]]
 
     [0, *back, parameters[5]]
   end
 
-  # that transfer started: what Shade's autorun sets is set, the message waits for the player to be back
   def self.railnet_returned
     set_story(RAILNET_SHADE[1])
     $PokemonGlobal.ap_railnet_return = nil
@@ -806,7 +842,7 @@ module RebornAP
   end
 
   def self.railnet_notice
-    return unless $PokemonGlobal && $PokemonGlobal.ap_railnet_notice && can_give_items?
+    return unless $PokemonGlobal&.ap_railnet_notice && can_give_items?
 
     $PokemonGlobal.ap_railnet_notice = false
     Kernel.pbMessage(RAILNET_NOTICE)
@@ -817,31 +853,25 @@ module RebornAP
     return unless CAIN_ENTRANCE[1].include?($game_player.x) && $game_player.y == CAIN_ENTRANCE[2]
     return unless can_give_items?
 
-    $game_variables[CAIN_STORY] = 4
-    $game_map.need_refresh = true
+    set_story([[:var, CAIN_STORY, 4]])
     log("Cain called at the entrance of Jasper Ward (E6 Story 4)")
   end
 
-  # S283 came from the Millennium Badge: S456, which brings Elias, once the player is free in the salon (ELIAS_SALON)
   def self.call_elias
     return unless held_gates?
     return if $game_map.map_id != ELIAS_SALON[0] || $game_player.y.to_i < ELIAS_SALON[1]
-    return if $game_switches[ELIAS_SWITCH] || !$game_switches[LEADERS[7].switch] || !LEADERS[7].point.call
+    return if $game_switches[ELIAS_SWITCH] || !$game_switches[LEADERS[RADOMUS].switch] || !LEADERS[RADOMUS].point.call
     return unless can_give_items?
 
-    $game_switches[ELIAS_SWITCH] = true
-    $game_map.need_refresh = true
+    set_story([[:switch, ELIAS_SWITCH, true]])
     log("Elias called in the castle salon (S#{ELIAS_SWITCH})")
   end
 
   def self.fight_won?(n) = fights_won.include?(n)
 
-  # A leader's fight page: fight, badge line, then the gift IF whose success sets the story. A fight after the story
-  # moved on sends its checks but its gift IF fails, so the story is not set back (Florinia would set E3 Story = 1
-  # again). In a gym with its own steps the gift goes on: it moves the gym's value (gym_write?) and its steps play.
+  # A leader's fight page: fight, badge line, then the gift IF whose success sets the story
   def self.leader_script(n, script)
     if script.match?(BADGE_SCRIPT)
-      # the gym's value at the win (none when the fight came before the story moved on: gym_active?)
       gym_stories[n] ||= gym_story(n) if gym_steps?(n)
       $PokemonGlobal.ap_fights_won = fights_won | [n]
       $game_map.need_refresh = true
@@ -855,41 +885,77 @@ module RebornAP
     late ? false : result
   end
 
-  # story_gates badge: leader n stays on the fight pages until the fight is won, even once the story moved on
   def self.keep_fight_page?(n)
     return false if !n || !badge_gates?
 
-    $game_switches.__ap_get_switch(LEADERS[n].switch) && !fight_won?(n)
+    real_switch(LEADERS[n].switch) && !fight_won?(n)
   end
 
-  # story_gates badge, a gym with its own story steps, once the story moved on without the fight: while one of its
-  # events picks its page (Game_Event#refresh) or tests a condition (command_111), the leader's `after` reads as before
-  # the win (switches off, the variable at the gym's own value). The same for FIGHT_VIEW while the fight is kept.
+  # While the event picks its page or tests a condition, the switches and variables read through gym_value
   def self.gym_view(map_id, event_id)
-    outer = @gym_view
-    outer_fight = @fight_view
+    outer = [@gym_view, @fight_view, @story_view]
     n = gym_of(map_id, event_id)
     left = GYM_LEAVE[[map_id, event_id]]
-    @gym_view = gym_active?(n) && !(left && left.call) ? n : nil
+    @gym_view = gym_active?(n) && !left&.call ? n : nil
     f = FIGHT_VIEW[[map_id, event_id]]
     @fight_view = keep_fight_page?(f) ? f : nil
+    @story_view = story_masks_at(map_id, event_id)
     yield
   ensure
-    @gym_view = outer
-    @fight_view = outer_fight
+    @gym_view, @fight_view, @story_view = outer
   end
 
-  # the gym's steps are not over: the story moved on without them (its switch set), their value is below the story's
+  def self.masks_done = ($PokemonGlobal.ap_masks_done ||= [])
+
+  # V193 E14 Story from the end of Ametrine City (439 ev157: 30) to Terra beaten (Champion Room 456 ev3: 44)
+  def self.glitch_window? = real_var(193).between?(30, 44)
+
+  # the values outside gym_view
+  def self.real_var(id) = $game_variables.__ap_get_variable(id)
+
+  def self.real_switch(id) = $game_switches.__ap_get_switch(id)
+
+  # Whether STORY_MASKS[key] still applies; latched once done and left
+  def self.story_mask_on?(key)
+    mask = STORY_MASKS[key]
+    return true unless mask[:done]
+    return !mask[:done].call unless mask[:left]
+    return false if masks_done.include?(key)
+    return true if !mask[:done].call || $game_map.map_id == mask[:left]
+
+    $PokemonGlobal.ap_masks_done = masks_done | [key]
+    $game_map.need_refresh = true
+    log("story mask #{key} lifted")
+    false
+  end
+
+  # story_masks_at only looks at the current map's masks: latches the :left ones from any map
+  def self.lift_story_masks
+    return unless $PokemonGlobal && $game_map
+
+    STORY_MASKS.each { |key, mask| story_mask_on?(key) if mask[:left] }
+  end
+
+  # [[:switch / :var, id, value]...] the event reads instead of the story, nil: none
+  def self.story_masks_at(map_id, event_id)
+    return nil unless $PokemonGlobal
+
+    keys = [*STORY_MASK_EVENTS[map_id], *STORY_MASK_EVENTS[[map_id, event_id]]]
+    return nil if keys.empty?
+
+    values = keys.select { |key| story_mask_on?(key) }.flat_map { |key| STORY_MASKS[key][:values] }
+    values.empty? ? nil : values
+  end
+
+  def self.story_value(kind, id) = @story_view&.find { |k, i, _| k == kind && i == id }&.last
+
   def self.gym_steps?(n)
     return false if !n || !LEADERS[n].gym || !badge_gates?
-    return false unless $game_switches.__ap_get_switch(LEADERS[n].switch)
+    return false unless real_switch(LEADERS[n].switch)
 
     gym_story(n) < LEADERS[n].story_var[2]
   end
 
-  # The steps follow the gym's value until the fight is won, then while it is at least gym[2] (the leader and the
-  # people around stay until the gift moves it). No value recorded at the win (the fight came before the story moved
-  # on): the steps are over (Noel's default value would show his fight again)
   def self.gym_active?(n)
     return false unless gym_steps?(n)
     return true unless fight_won?(n)
@@ -901,6 +967,8 @@ module RebornAP
 
   # the value a switch / variable reads during gym_view (nil: its own)
   def self.gym_value(kind, id)
+    story = story_value(kind, id)
+    return story unless story.nil?
     return false if @fight_view && kind == :switch && id == LEADERS[@fight_view].switch
     return nil unless @gym_view
     return (kind == :var ? 0 : false) if (LEADERS[@gym_view].gym[3] || []).include?([kind, id])
@@ -913,18 +981,17 @@ module RebornAP
 
   def self.gym_story(n) = gym_stories[n] || LEADERS[n].gym[1]
 
-  # Change Screen Color Tone (command_223): the castle doors' blackout fades in lit instead (not Radomus' own)
   def self.castle_lit?(map_id, event_id, tone)
-    return false if !CASTLE_MAPS.include?(map_id) || [map_id, event_id] == LEADERS[7].event || !$PokemonGlobal
+    return false if !CASTLE_MAPS.include?(map_id) || [map_id, event_id] == LEADERS[RADOMUS].event || !$PokemonGlobal
     return false unless [tone.red, tone.green, tone.blue, tone.gray].map(&:round) == CASTLE_DARK
 
-    e11 = $game_variables.__ap_get_variable(159)
+    e11 = real_var(159)
     return true if e11 >= CASTLE_REOPENED
 
-    e11 == 0 && badge_gates? && !fight_won?(7)
+    e11 == 0 && badge_gates? && !fight_won?(RADOMUS)
   end
 
-  # Show Text (command_101): the box said instead of the one starting with `line` (GYM_TEXTS), nil: the event's own
+  # The box said instead of the one starting with `line`, nil: the event's own
   def self.gym_text(map_id, event_id, line)
     n, texts = GYM_TEXTS[[map_id, event_id]]
     return nil if !n || !gym_active?(n)
@@ -932,7 +999,6 @@ module RebornAP
     texts[line.to_s.rstrip]
   end
 
-  # The badge arrives past the leader's point: the story moves on away from the player, the message says where
   def self.badge_notice(n)
     leader = LEADERS[n]
     return if !leader || !leader.notice || !badge_gates?
@@ -941,13 +1007,10 @@ module RebornAP
     Kernel.pbMessage(leader.notice)
   end
 
-  # A gym's event sets the story variable while its steps remain: it moves the gym's value, not the story (which would
-  # go back). Only while the event runs: the map's interpreter keeps the ids of the last event once it ended.
   def self.gym_write?(id, value)
-    interp = pbMapInterpreter
-    return false unless interp && interp.running?
+    return false unless pbMapInterpreterRunning?
 
-    n = gym_of(*event_of(interp))
+    n = gym_of(*event_of(pbMapInterpreter))
     return false if !gym_steps?(n) || LEADERS[n].story_var[1] != id
 
     gym_stories[n] = value
@@ -956,7 +1019,6 @@ module RebornAP
     true
   end
 
-  # The map's interpreter starts an event: CHECK_TEXTS only follow a check of the same run
   def self.event_setup
     @check_event = nil
   end
@@ -1019,7 +1081,7 @@ module RebornAP
     Kernel.pbMessage(_INTL(texts[:go]))
     pbSEPlay(MAGICIAN[:sound])
     log("magician: to #{spot.inspect}")
-    transfer_player(spot[0], spot[1], spot[2], 2) do
+    transfer_player(*spot, 2) do
       Kernel.pbCancelVehicles
       $game_player.direction_fix = false
       $game_variables[:Forced_Field_Effect] = 0
@@ -1038,8 +1100,7 @@ module RebornAP
     spot
   end
 
-  # [map, x, y] of a town map Fly point (empty: no point); the region map and Blindstep only show it once its map
-  # is visited
+  # [map, x, y] of a town map Fly point (empty: no point)
   def self.fly_spot(spot)
     return spot if spot.empty? || $game_switches[CITY_RESTORE]
 
@@ -1049,10 +1110,8 @@ module RebornAP
   # --- items ---
 
   def self.can_give_items?
-    return false if pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.menu_calling
-    return false if $game_player.moving? || $game_switches[:In_Battle]
-
-    true
+    !(pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.menu_calling ||
+      $game_player.moving? || $game_switches[:In_Battle])
   end
 
   def self.give_pending_items
@@ -1067,23 +1126,17 @@ module RebornAP
     end
   end
 
-  # "Oran Berry x3" when an AP item gives several copies (quantity of items.json), else the name alone
   def self.item_label(name, qty)
     qty.to_i > 1 ? "#{name} x#{qty.to_i}" : name
   end
 
   def self.give_item(item)
-    if item["symbol"].to_s =~ /\ABADGE(\d+)\z/
-      give_badge($1.to_i, item)
-      return
-    end
-    symbol = item["symbol"] && item["symbol"].to_sym
-    return give_crystal(item) if symbol == CRYSTAL_KEY
+    return give_badge($1.to_i, item) if item["symbol"].to_s =~ /\ABADGE(\d+)\z/
 
-    unless symbol && $cache.items[symbol]
-      log("unknown item #{item.inspect}")
-      return
-    end
+    symbol = item["symbol"]&.to_sym
+    return give_crystal(item) if symbol == CRYSTAL_KEY
+    return log("unknown item #{item.inspect}") unless symbol && $cache.items[symbol]
+
     qty = [item["qty"].to_i, 1].max
     stored = $PokemonBag.pbStoreItem(symbol, qty)
     log("item #{item['index']}: #{symbol} x#{qty} from #{item['from']} (stored: #{stored})")
@@ -1092,19 +1145,16 @@ module RebornAP
       Kernel.pbMessage("Received \\c[1]#{plain(label)}\\c[0] from #{plain(item['from'])}, but you already have 999...")
     else
       announce(item, label)
-      # also for our own Exp. All found on a check (not announced: the check already said what was found)
       ask_exp_all if symbol == EXP_ALL[0]
     end
   end
 
-  # "Received X from Y!", unless the check that held our own item showed it in this session (@announced)
   def self.announce(item, label, article = "")
     return if @announced.delete(item["own_location"])
 
     Kernel.pbMessage("\\se[itemlevel]Received #{article}\\c[1]#{plain(label)}\\c[0] from \\c[1]#{plain(item['from'])}\\c[0]!")
   end
 
-  # The question of the Spinel Town event, now that the player has the Exp. All (EXP_ALL)
   def self.ask_exp_all
     off, on, switch = EXP_ALL
     return unless Kernel.pbConfirmMessage(_INTL("Would you like to turn the EXP All on now?"))
@@ -1116,11 +1166,10 @@ module RebornAP
 
   # highest crystal in the bag (0: none)
   def self.crystal_level
-    (CRYSTALS.rindex { |c| $PokemonBag.pbQuantity(c) > 0 } || -1) + 1
+    (CRYSTALS.rindex { |c| $PokemonBag.pbHasItem?(c) } || -1) + 1
   end
 
-  # The game's events take the crystal they replace (Iolia Valley map 335 ev157 / 158, map 343 ev3): with the AP
-  # Crystal Key the mod does it, those gives are AP checks
+  # The game's events take the crystal they replace (Iolia Valley map 335 ev157 / 158, map 343 ev3)
   def self.keep_crystal?(item)
     return false unless CRYSTALS.include?(item)
 
@@ -1142,7 +1191,6 @@ module RebornAP
     $Trainer.badges[n] = true
     log("item #{item['index']}: badge #{n} from #{item['from']}")
     announce(item, item["name"], "the ")
-    # also for our own badge found on a check (not announced: the check said what was found, not where the story went)
     badge_notice(n)
     open_story_gates
   end
@@ -1150,6 +1198,8 @@ end
 
 # Hooks. Each alias wraps whatever the method is at load time (the randomizer's versions included).
 class Interpreter
+  attr_reader :map_id, :event_id, :list, :index
+
   alias_method :__ap_pbExecuteScript, :pbExecuteScript unless method_defined?(:__ap_pbExecuteScript)
 
   def pbExecuteScript(script)
@@ -1158,8 +1208,7 @@ class Interpreter
 
   alias_method :__ap_command_102, :command_102 unless method_defined?(:__ap_command_102)
 
-  # Show Choices: Ame's password question is answered "No" once the yaml passwords are set; the question after a check's
-  # skipped texts (RebornAP.skip_choice?) too, without showing it
+  # Show Choices
   def command_102
     if RebornAP.skip_choice?(@map_id, @event_id, @list[@index].parameters[0])
       @branch[@list[@index].indent] = 1
@@ -1182,9 +1231,8 @@ class Interpreter
     RebornAP.event_setup if equal?(pbMapInterpreter)
   end
 
-  # Transfer Player: the end of the Railnet cutscene played by the Omen Badge goes back where the player was
-  # (RebornAP.railnet_return), once the engine started the transfer (@index moved on; a message still showing makes
-  # the engine run this command again). @event_id 0: on a map connected to 196 the engine would unlock its event 26
+  # Transfer Player. The engine started the transfer once @index moved on (a message still showing makes it run this
+  # command again). @event_id 0: on a map connected to 196 the engine would unlock its event 26
   def command_201
     back = RebornAP.railnet_return(@map_id, @event_id, @parameters)
     return __ap_command_201 unless back
@@ -1204,7 +1252,7 @@ class Interpreter
 
   alias_method :__ap_command_223, :command_223 unless method_defined?(:__ap_command_223)
 
-  # Change Screen Color Tone: Vanhanen Castle's blackout fades in lit when it no longer belongs (RebornAP.castle_lit?)
+  # Change Screen Color Tone
   def command_223
     return __ap_command_223 unless RebornAP.castle_lit?(@map_id, @event_id, @parameters[0])
 
@@ -1215,11 +1263,9 @@ class Interpreter
   alias_method :__ap_command_101, :command_101 unless method_defined?(:__ap_command_101)
   alias_method :__ap_command_111, :command_111 unless method_defined?(:__ap_command_111)
 
-  # Show Text: a box replaced (RebornAP.gym_text). Reborn's command_101 shows the box itself and joins its continuation
-  # lines (401), so it runs on a copy of the list with the new text and empty continuation lines (setting
-  # $game_temp.message_text as RMXP does waits forever: no message window shows it)
+  # Show Text. Reborn's command_101 shows the box itself and joins its continuation lines (401)
   def command_101
-    # CHECK_TEXTS: the interpreter skips the continuation lines, a following Show Choices goes through command_102
+    # the interpreter skips the continuation lines
     return true if RebornAP.skip_text?(@map_id, @event_id, @list[@index].parameters[0])
 
     text = RebornAP.gym_text(@map_id, @event_id, @list[@index].parameters[0])
@@ -1238,8 +1284,7 @@ class Interpreter
     @list = list if list
   end
 
-  # Conditional Branch on a switch / variable: through gym_view, as the pages (not on a script: its fight would run
-  # in it)
+  # Conditional Branch on a switch / variable (not on a script: a leader's fight would run in gym_view)
   def command_111
     return __ap_command_111 unless [0, 1].include?(@parameters[0])
 
@@ -1291,7 +1336,7 @@ class Game_Event
     RebornAP.event_placed(self, @map_id)
   end
 
-  # refresh picks the last page whose conditions hold: among RebornAP.leader_pages when set, through gym_view
+  # refresh picks the last page whose conditions hold
   def refresh
     shown = RebornAP.leader_pages(@map_id, @event)
     return RebornAP.gym_view(@map_id, @event.id) { __ap_refresh } unless shown
@@ -1322,7 +1367,7 @@ class TownMapData
   end
 end
 
-# Add Password in the PC: passwords come from the yaml only
+# Add Password in the PC
 class PasswordPC
   def shouldShow?
     false
