@@ -61,10 +61,8 @@ Check [the complete Pokémon Reborn AP guide](docs/en_Pokemon%20Reborn.md).
 
 ## AI disclosure
 
-Most of the project's code was done using AI. This includes the Ruby mod, Python client, data it needs to work with, and Poptracker package. It also made some scripts to automate laborious work, such as going through the wiki to list all available items from every area in the game.
+The project's code was mostly done using AI assistance. This includes the Ruby mod, Python client, data it needs to work with, and Poptracker package. It also made some scripts to automate laborious work, such as going through the wiki to list all available items from every area in the game.
 
 I used AI in order to make development faster. Nothing it wrote was out of my skill range, it only made things I can do that would have been much slower than AI doing it. All code made by AI was tested, as well as reviewed and challenged by me.
 
-All design decisions, such as changes made to the game, options, and more, were made by me. AI answered some questions I had regarding the game's logic (especially about story flags activation) to help me make better decisions, but I made sure it never took any decision on its own.
-
-To make sure AI wouldn't get things wrong when it comes to the game's implementation, design, plot, or other important things, it was first trained on several data sources. This includes (but not limited to) the official AP doc, the Pokémon Reborn wiki, the game's source code, and my own notes.
+All design decisions, such as changes made to the game, options, and more, were made by me. AI answered some questions I had regarding the game's logic (especially about story flags activation) to help me make better decisions, but I made sure it never took any decision on its own, not even coding decision.
