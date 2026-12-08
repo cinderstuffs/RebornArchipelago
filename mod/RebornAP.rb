@@ -48,6 +48,7 @@ module RebornAP
   HELD_GATES = ["badge", "both"].freeze # story_gates where a win without the badge is held back
   RADOMUS = 7
   SAMSON = 9
+  FIORE_MANSION = 362
   TERRA = 11
   LEADERS = {
     # Julia: S62 First Badge, S61 Gym Open
@@ -83,10 +84,9 @@ module RebornAP
                     [[313, 314, 315, 316, 317, 318, [293, 20]], 40, 41]),
     # Luna (Agate City Checkpoint): S422 11th Badge, S435 Sanctum Chains
     8 => Leader.new([350, 2], 422, -> { $game_switches[435] }, [[:switch, 422, true]], nil, [0], 1, []),
-    # Samson (Big Top, page 0: autorun on E12 Story 12, his "Yes" backstage map 357 ev16; page 2 is Ciel's fight): S460
-    # 12th badge, V173 E12 Story; E12 Story 10: Titania's Battle Pass (Fiore Mansion map 362 ev28). Gym: Ringmaster in
-    # the arena (356 ev42), Alistasia (356 ev50), Samson backstage (357 ev16); V184 E13 Story, S499 13th Badge, V193 E14
-    # Story
+    # Samson (Big Top, page 2 is Ciel's fight): S460 12th badge, V173 E12 Story (10: Titania's Battle Pass). Gym: the
+    # Ringmaster (356 ev42), Alistasia (356 ev50), Samson backstage (357 ev16); V184 E13 Story, S499 13th Badge, V193
+    # E14 Story
     9 => Leader.new([356, 43], 460, -> { $game_variables[173] >= 10 }, [[:switch, 460, true], [:var, 173, 13]], nil,
                     [0], 1, [], [[[356, 42], [356, 43], [356, 50], [357, 16]], 10, 13,
                                  [[:var, 184], [:switch, 499], [:var, 193]]],
@@ -122,51 +122,67 @@ module RebornAP
             done: -> { masks_done.include?(:calcenon) && $game_self_switches[[417, 15, "A"]] } },
     # Calcenon Checkpoint attendant (418 ev8), who repairs the Route 3 stairway (S486 Checkpoint) once S499 is on
     stairway: { events: [[418, 8]], values: [[:switch, 499, true]] },
-    # Samson backstage (357 ev16) while he stands on another event of the map (samson_away?): V193 E14 Story read 30,
-    # his page 6 without a sprite (as after Ametrine City in the game); his challenge follows the talks of 357 ev15
+    # Agate Circus Cotton Candy seller (355 ev29): the free one (a check) on S2151, set by the Ringmaster's first talk
+    # (355 ev76 page 0, gone from V173 E12 Story 5), which the story does not need: always free (user's choice)
+    cotton_candy: { events: [[355, 29]], values: [[:switch, 2151, true]] },
+    # Samson backstage (357 ev16): E14 Story 30 is his page 6, without a sprite; his challenge goes through 357 ev15
     # (samson_challenge). Before samson: the first value of a variable wins, over the arena's gym view as well
     samson_pause: { events: [[357, 16]], values: [[:var, 193, 30]], done: -> { !samson_away? } },
-    # Ciel backstage (357 ev36: page 0 her "Yes", V276 E15 Story 37; page 1 autorun after her win, 39) while
-    # glitch_window?, until the Gravity Badge in story_gates badge: no page
+    # Ciel backstage (357 ev36: page 0 her "Yes", V276 E15 Story 37; page 1 autorun after her win, 39): no page while
+    # Samson's scene after Ametrine City (357 ev21) is due, which brings its own Ciel (ev7). Not for the whole Glitch
+    # World's time (user's choice 2026-12-08): her "Yes" stays once she gave the Battle Pass 3, which glitch_pass holds
     ciel_pause: { events: [[357, 36]], values: [[:var, 276, 0]],
-                  done: -> { !glitch_window? || real_var(276) >= 39 || terra_badge? } },
+                  done: -> { !ametrine_scene_due? || real_var(276) >= 39 } },
     # Samson backstage (357 ev16): pages 0-1 his "Yes" (E12 Story 12, then his fight in the arena), page 2 Terra's scene
     # after his win (sets 14), pages 4-6 on V184 E13 Story 5 (Titania at Celestinine Cascade), S499 13th Badge, V193 E14
     # Story 30 (end of Ametrine City)
     samson: { events: [[357, 16]], values: [[:var, 184, 0], [:switch, 499, false], [:var, 193, 0]], left: 357,
               done: -> { real_var(173) >= 14 } },
     # Big Top arena (356 ev43): page 0 Samson's fight (E12 Story 12), page 2 Ciel's (V276 E15 Story 38, from her "Yes"
-    # backstage), page 3 after her win (39); badge 9: Samson
+    # backstage), page 3 after her win (39)
     arena: { events: [[356, 43]], values: [[:var, 276, 0]],
              done: -> { fight_won?(SAMSON) || real_var(276) < 39 } },
-    # Fiore Mansion 362, on V276 E15 Story 32 (Solaris' scene at Celestinine Cascade, 359 ev6): Titania (ev37: page 0
-    # her HM03 Surf on S460, sets her V184 E13 Story 4) goes to an empty page; the mansion fight (ev40, autorun) moves
-    # the player to the copy 508 and sets S579 Fiore Fissure, whose doors lead there from then on
-    titania: { events: [[362, 37], [362, 40]], values: [[:var, 276, 0]], left: 362,
+    # Fiore Mansion 362: from V276 E15 Story 32 (Solaris' scene at Celestinine Cascade, 359 ev6), Titania (ev37, her
+    # HM03 Surf on S460, sets her E13 Story 4) goes to an empty page and the mansion fight (ev40, autorun, Florinia ev41)
+    # moves the player to the copy 508 (S579 Fiore Fissure). Also Titania's journal (ev36), the Celestinine Cascade door
+    # (359 ev6) and the back door (509 ev5), whose pages on 31-32 land the player in the mansion
+    titania: { events: [[362, 36], [362, 37], [362, 40], [362, 41], [359, 6], [509, 5]], values: [[:var, 276, 0]],
+               left: 362,
                done: -> { titania_story >= 4 } },
-    # From Samson's win to the backstage left after his scene (terra_scene?): 357 ev15 on page 0 (Terra, who runs off in
-    # the scene, 357 ev16 page 2), then page 1 without a sprite; 357 ev21 (Samson, page 0 on E14 Story 30) on page 1
-    # without a sprite
+    # 357 ev15: page 0 Terra, who runs off in Samson's scene (357 ev16 page 2), page 1 without a sprite; 357 ev21
+    # (Samson, page 0 on E14 Story 30): page 1 without a sprite
     terra: { events: [[357, 15]], values: [[:var, 193, 0], [:var, 276, 0]], done: -> { !terra_scene? } },
     terra_samson: { events: [[357, 21]], values: [[:var, 193, 31]], done: -> { !terra_scene? } },
-    # Samson backstage (357 ev15, the only way into the Glitch World, map 446) while glitch_window?: pages 2-3 send the
-    # player there, from V193 E14 Story 31 (Samson's scene after Ametrine City, 357 ev21); page 4 (autorun, 44: Terra
-    # beaten in the Champion Room 456 ev3) sets 45. V276 E15 Story 2 (Water Treatment Center, 467 ev14) brings an empty
-    # page 6, 34 (after the mansion fight) page 7 where Ciel gives the Battle Pass 3 (sets 37): read once it is due
-    # (ciel_pass_due?). Page 0 is Terra, page 1 (V173 E12 Story 14) has no sprite
+    # 357 ev15, the only way into the Glitch World (map 446): pages 2-3 (Samson) send the player there from V193 E14
+    # Story 31 (Samson's scene after Ametrine City, 357 ev21); page 4 (autorun on 44, Terra beaten in the Champion Room
+    # 456 ev3) sets 45. V276 E15 Story 2 (Water Treatment Center, 467 ev14): empty page 6; 34 (after the mansion fight):
+    # page 7, Ciel's Battle Pass 3 (sets 37). Page 1 (V173 E12 Story 14) has no sprite
     glitch: { events: [[357, 15]], values: [[:var, 173, 14]], done: -> { !glitch_window? || terra_scene? } },
     glitch_pass: { events: [[357, 15]], values: [[:var, 276, 0]],
                    done: -> { !glitch_window? || terra_scene? || ciel_pass_due? } },
+    # V215 Glitch variable, shared: the Glitch World's (Route 23 443: 1 to 6 in Terra's scene at the Omen Badge guard,
+    # 443 ev11 / ev19 page 0, which sets V193 E14 Story 36; 8 or 6 from Terra's win, Champion Room 456 ev3, sets 44) and
+    # the Big Top's (9 Ciel's Battle Pass 3, 357 ev15 page 7; 20 Ciel's win, 357 ev36 page 1). A Big Top value first
+    # (badge: Gravity Badge) skips Terra's scene (pages on >= 1 to 6) and opens the tiles behind Terra (456 ev4-5, page
+    # 1 on >= 8): read 0 there until then
+    glitch_route: { events: [443], values: [[:var, 215, 0]], done: -> { real_var(215) < 9 || real_var(193) >= 36 } },
+    glitch_champion: { events: [[456, 4], [456, 5]], values: [[:var, 215, 0]],
+                       done: -> { real_var(215) < 9 || real_var(193) >= 44 } },
     # Celestinine Mountain 1F rock (380 ev41, page 1 without it on V184 E13 Story 5): gone
     celestinine_rock: { events: [[380, 41]], values: [[:var, 184, 5]] },
     # Ametrine Mountain 2F: Aya, Hardy and Cain (390 ev25-27, page 0 on E13 Story 5, Aya sets 6) and the tile in front
     # of them (ev24, gone on 5), from Aya's awakening at the Big Top (357 ev3 sets V173 E12 Story 6)
     aya_mountain: { events: (24..27).map { |e| [390, e] }, values: [[:var, 184, 5]],
                     done: -> { real_var(173) < 6 || real_var(184) >= 5 } },
-    # Big Top backstage: Aya, Hardy and Cain (357 ev3, ev5, ev13, gone on E12 Story 14) once Aya follows the player
-    # (E13 Story 6)
+    # Big Top backstage: Aya, Hardy and Cain (357 ev3, ev5, ev13, gone on E12 Story 14), who talk in Terra's scene after
+    # Samson's win; E13 Story 6: Aya met on Ametrine Mountain 2F
     aya_joined: { events: [[357, 3], [357, 5], [357, 13]], values: [[:var, 173, 14]],
-                  done: -> { real_var(184) < 6 || real_var(173) >= 14 } },
+                  done: -> { real_var(184) < 6 || real_var(173) >= 14 || (terra_scene? && !aya_following?) } },
+    # Big Top backstage: Samson, Ciel, the Ringmaster (Alistasia) (357 ev11, ev12, ev14: page 0 on V173 E12 Story 6,
+    # Aya's awakening; page 1 without a sprite on 10, Titania's Battle Pass), from V184 E13 Story 5, S499 13th Badge or
+    # V193 E14 Story 30 (end of Ametrine City, 439 ev157)
+    agate_aces: { events: [[357, 11], [357, 12], [357, 14]], values: [[:var, 173, 10]],
+                  done: -> { real_var(184) < 5 && !real_switch(499) && real_var(193) < 30 } },
   }.freeze
   STORY_MASK_EVENTS = STORY_MASKS.flat_map { |key, mask| mask[:events].map { |e| [e, key] } }
                                  .group_by(&:first).transform_values { |pairs| pairs.map(&:last) }.freeze
@@ -174,9 +190,20 @@ module RebornAP
   # "No" leaves the player there, 5, 8), and of his challenge (357 ev16)
   SAMSON_SPOT = [357, 15, [2, 3, 5, 8]].freeze
   SAMSON_CHALLENGE = [357, 16, [0, 1]].freeze
-  # Titania's thread, apart from the E13 Story Aya's chain sets (Ametrine Mountain 2F 390 ev25: 6): Fiore Mansion 362
-  # ev37 (her HM03 Surf on S460, sets 4) and ev36 (page 1 on 2), Celestinine Cascade 359 ev28 (her scene with Amaria,
-  # autorun on 4, sets 5), ev27 (Amaria) and ev56 read and write her own value; the story keeps the higher one
+  # speaker of the challenge's first line ("SAMSON: Hm? You want to challenge me?"), left out when it goes on from a talk
+  SAMSON_NAME = "SAMSON: "
+  # Big Top backstage scenes => page: Ciel's Battle Pass 3 (357 ev15 page 7), Samson's scene after Ametrine City (357
+  # ev21 page 0). Both walk their actors in from the door with the empty events BACKSTAGE_ACTORS (at 4,10 and 5,10) and
+  # leave them where they end
+  BACKSTAGE_SCENES = { [357, 15] => 7, [357, 21] => 0 }.freeze
+  BACKSTAGE_ACTORS = [6, 7].freeze
+  # The scene's Ciel (ev7) leaves with its last command for 357 ev22, who stands for her from E14 Story 31 but has no
+  # sprite from V276 E15 Story 2 (Water Treatment Center, 467 ev14)
+  AMETRINE_SCENE = [357, 21].freeze
+  AMETRINE_CIEL = 7
+  # Titania's events, on her own E13 Story (Aya's chain sets the same variable: 390 ev25, 6): Fiore Mansion 362 ev37
+  # (her HM03 Surf, sets 4), ev36 (her journal), Celestinine Cascade 359 ev28 (her scene with Amaria, sets 5), ev27
+  # (Amaria), ev56
   TITANIA_EVENTS = [[362, 36], [362, 37], [359, 27], [359, 28], [359, 56]].freeze
   E13_STORY = 184
   # Avalugg of Ametrine Mountain 2F (map 432, reached by Dive from map 390); S483 Avalugg Clear
@@ -448,7 +475,6 @@ module RebornAP
   # [map, event] the interpreter runs (or ran last: it keeps them once the event ended)
   def self.event_of(interpreter) = [interpreter.map_id, interpreter.event_id]
 
-  # "map:event:page:command", as in checks.json
   def self.key_of(map_id, event_id, page, index) = "#{map_id}:#{event_id}:#{page}:#{index}"
 
   def self.ame_question?(interpreter, command)
@@ -509,7 +535,6 @@ module RebornAP
     keys = (first..last).map { |i| [key_of(map_id, event_id, page, i), i] }.select { |key, _| ap_key?(key) }
     return nil if keys.empty?
 
-    # several gives in one script: the line that names the item
     found = keys.find { |_, i| list[i].parameters.join(" ").include?(":#{item}") }
     repeat_key((found || keys.first)[0])
   end
@@ -674,7 +699,7 @@ module RebornAP
     verb = BALL_KINDS.include?(loc["kind"]) ? "found" : "obtained"
     if loc["own"]
       @announced[loc["id"]] = true
-      Kernel.pbMessage("\\se[itemlevel]#{$Trainer.name} #{verb} \\c[1]#{plain(item_label(loc['item'], loc['qty']))}\\c[0]!")
+      Kernel.pbMessage("\\se[itemlevel]#{$Trainer.name} #{verb} \\c[1]#{plain(loc['item'])}\\c[0]!")
     else
       Kernel.pbMessage("\\se[itemlevel]#{$Trainer.name} #{verb} \\c[1]#{plain(loc['item'])}\\c[0] for " \
                        "\\c[1]#{plain(loc['player'])}\\c[0]!")
@@ -745,7 +770,6 @@ module RebornAP
     n && $PokemonGlobal && withheld_leaders.include?(n) && !$Trainer.badges[n]
   end
 
-  # A copy of the page without its conditions
   def self.unconditional_page(pages, index)
     @unconditional_pages ||= {}
     @unconditional_pages[pages[index].object_id] ||= Marshal.load(Marshal.dump(pages[index])).tap do |page|
@@ -810,7 +834,15 @@ module RebornAP
     held = due == :held
     $PokemonGlobal.ap_withheld = withheld_leaders - [n]
     gym_stories[n] = $game_variables[leader.story_var[1]] if leader.gym && !held
-    set_story(leader.after)
+    if n == SAMSON && $game_map.map_id == FIORE_MANSION
+      pbFadeOutIn(99999) do
+        set_story(leader.after)
+        $game_map.refresh
+        $scene.spriteset.update if $scene.respond_to?(:spriteset)
+      end
+    else
+      set_story(leader.after)
+    end
     log(held ? "story of leader #{n} released by the #{BADGE_NAMES[n]}" :
                "story gate of leader #{n} opened by the #{BADGE_NAMES[n]}, the fight stays available")
   end
@@ -941,8 +973,11 @@ module RebornAP
   # story_gates badge: the Gravity Badge stands for Terra's fight
   def self.terra_badge? = badge_gates? && $Trainer && $Trainer.badges[TERRA] == true
 
-  # Ciel's Battle Pass 3 (357 ev15 page 7, V276 E15 Story 34-36) in glitch_window?, once terra_badge?
-  def self.ciel_pass_due? = glitch_window? && terra_badge? && real_var(276).between?(34, 36)
+  # Samson's scene after Ametrine City (357 ev21 page 0, V193 E14 Story 30, sets 31) not seen yet
+  def self.ametrine_scene_due? = real_var(193) == 30
+
+  # Ciel's Battle Pass 3 (357 ev15 page 7, V276 E15 Story 34-36)
+  def self.ciel_pass_due? = glitch_window? && terra_badge? && real_var(276).between?(34, 36) && !ametrine_scene_due?
 
   # From Samson's win (E12 Story 13 read by 357 ev16 outside his gym's steps: page 2, his scene) until the backstage is
   # left after the scene (STORY_MASKS samson lifted)
@@ -952,6 +987,9 @@ module RebornAP
 
     e12 >= 14 && story_mask_on?(:samson)
   end
+
+  # Aya as the player's follower (pbAddDependency2 named "Aya")
+  def self.aya_following? = ($PokemonGlobal.dependentEvents || []).any? { |e| e && e[8] == "Aya" }
 
   # Whether 357 ev15 shows Samson: pages 2-5, 7, 8 (page 0 is Terra, 1, 6 and 9 have no sprite)
   def self.samson_spot?
@@ -991,6 +1029,25 @@ module RebornAP
       @samson_call = false
       samson.refresh
     end
+  end
+
+  # The challenge goes on from the talk (Interpreter#command_end): one dialogue, see samson_follow_line
+  def self.samson_follow = @samson_follow = true
+
+  # The first box of the challenge going on from the talk, without SAMSON_NAME (nil: as it is)
+  def self.samson_follow_line(interpreter, line)
+    return nil if !@samson_follow || event_of(interpreter) != SAMSON_CHALLENGE[0, 2]
+
+    @samson_follow = false
+    line.to_s.start_with?(SAMSON_NAME) ? line.to_s.delete_prefix(SAMSON_NAME) : nil
+  end
+
+  # The challenge ends: the talk's event, kept locked (facing the player) while the challenge went on from it, unlocked
+  def self.samson_challenge_end(interpreter)
+    return if event_of(interpreter) != SAMSON_CHALLENGE[0, 2] || $game_map.map_id != SAMSON_CHALLENGE[0]
+
+    @samson_follow = false
+    $game_map.events[SAMSON_SPOT[1]]&.unlock
   end
 
   def self.titania_story = $PokemonGlobal&.ap_titania_story || 0
@@ -1052,9 +1109,17 @@ module RebornAP
 
   def self.gym_active?(n)
     return false unless gym_steps?(n)
-    return true unless fight_won?(n)
+    return true unless fight_won?(n) && !samson_win_running?(n)
 
     gym_stories.key?(n) && gym_story(n) >= LEADERS[n].gym[2]
+  end
+
+  # Samson's fight page (356 ev43) after its badge line, until it sets E12 Story 13 (gym_write?): the Ringmaster
+  # (356 ev42) and Samson keep their page 0 in the arena (page 1 on 13 has no sprite)
+  def self.samson_win_running?(n)
+    return false if n != SAMSON || !pbMapInterpreterRunning? || $game_map.map_id != LEADERS[n].event[0]
+
+    event_of(pbMapInterpreter) == LEADERS[n].event
   end
 
   def self.gym_of(map_id, event_id) = GYM_EVENTS[map_id] || GYM_EVENTS[[map_id, event_id]]
@@ -1114,8 +1179,39 @@ module RebornAP
     true
   end
 
-  def self.event_setup
+  def self.event_setup(interpreter)
     @check_event = nil
+    backstage_actors_home(interpreter)
+  end
+
+  # BACKSTAGE_SCENES: the actors back on their spot and page, as when the map loads
+  def self.backstage_actors_home(interpreter)
+    page = BACKSTAGE_SCENES[event_of(interpreter)]
+    return if !page || $game_map.map_id != interpreter.map_id
+    return unless $game_map.events[interpreter.event_id]&.event&.pages&.[](page)&.list.equal?(interpreter.list)
+
+    BACKSTAGE_ACTORS.each do |id|
+      actor = $game_map.events[id]
+      next unless actor
+
+      actor.moveto(actor.event.x, actor.event.y)
+      actor.instance_variable_set(:@page, nil) # refresh sets the page up again: sprite, through
+      actor.refresh
+    end
+  end
+
+  # AMETRINE_SCENE ends: its last command (hiding AMETRINE_CIEL) runs at the next map update
+  def self.ametrine_scene_end(interpreter)
+    return if event_of(interpreter) != AMETRINE_SCENE || $game_map.map_id != AMETRINE_SCENE[0] || real_var(276) < 2
+
+    page = BACKSTAGE_SCENES[AMETRINE_SCENE]
+    return unless $game_map.events[AMETRINE_SCENE[1]]&.event&.pages&.[](page)&.list.equal?(interpreter.list)
+
+    pbFadeOutIn(99999) do
+      ciel = $game_map.events[AMETRINE_CIEL]
+      ciel.character_name = "" if ciel
+      $game_map.refresh
+    end
   end
 
   # --- Agate Circus magician (MAGICIAN) ---
@@ -1221,10 +1317,6 @@ module RebornAP
     end
   end
 
-  def self.item_label(name, qty)
-    qty.to_i > 1 ? "#{name} x#{qty.to_i}" : name
-  end
-
   def self.give_item(item)
     return give_badge($1.to_i, item) if item["symbol"].to_s =~ /\ABADGE(\d+)\z/
 
@@ -1235,7 +1327,7 @@ module RebornAP
     qty = [item["qty"].to_i, 1].max
     stored = $PokemonBag.pbStoreItem(symbol, qty)
     log("item #{item['index']}: #{symbol} x#{qty} from #{item['from']} (stored: #{stored})")
-    label = item_label(item["name"], qty)
+    label = item["name"]
     if !stored
       Kernel.pbMessage("Received \\c[1]#{plain(label)}\\c[0] from #{plain(item['from'])}, but you already have 999...")
     else
@@ -1279,7 +1371,7 @@ module RebornAP
     $PokemonBag.__ap_pbDeleteItem(CRYSTALS[level - 1]) if level > 0
     stored = $PokemonBag.__ap_pbStoreItem(CRYSTALS[level], 1)
     log("item #{item['index']}: #{CRYSTALS[level]} from #{item['from']} (stored: #{stored})")
-    announce(item, getItemName(CRYSTALS[level]))
+    announce(item, item["name"])
   end
 
   def self.give_badge(n, item)
@@ -1323,7 +1415,7 @@ class Interpreter
   # only the map's interpreter: parallel events and common events start their own while the event runs
   def setup(list, event_id, map_id = nil)
     __ap_setup(list, event_id, map_id)
-    RebornAP.event_setup if equal?(pbMapInterpreter)
+    RebornAP.event_setup(self) if equal?(pbMapInterpreter)
   end
 
   # Transfer Player. The engine started the transfer once @index moved on (a message still showing makes it run this
@@ -1364,13 +1456,14 @@ class Interpreter
     return true if RebornAP.skip_text?(@map_id, @event_id, @list[@index].parameters[0])
 
     text = RebornAP.gym_text(@map_id, @event_id, @list[@index].parameters[0])
-    return __ap_command_101 unless text
+    line = !text && RebornAP.samson_follow_line(self, @list[@index].parameters[0]) # this line only
+    return __ap_command_101 unless text || line
 
     list = @list
     @list = list.dup
-    @list[@index] = list[@index].dup.tap { |c| c.parameters = [text] }
+    @list[@index] = list[@index].dup.tap { |c| c.parameters = [text || line] }
     i = @index + 1
-    while list[i] && list[i].code == 401
+    while text && list[i] && list[i].code == 401
       @list[i] = list[i].dup.tap { |c| c.parameters = [""] }
       i += 1
     end
@@ -1388,13 +1481,17 @@ class Interpreter
 
   alias_method :__ap_command_end, :command_end unless method_defined?(:__ap_command_end)
 
-  # End Event. RebornAP.samson_challenge: the interpreter goes on with its commands, as their event
+  # End Event. RebornAP.samson_challenge: the interpreter goes on with its commands, as their event; the talk's event
+  # stays locked until they end
   def command_end
+    RebornAP.ametrine_scene_end(self)
+    RebornAP.samson_challenge_end(self)
     list = RebornAP.samson_challenge(self)
+    @event_id = RebornAP::SAMSON_CHALLENGE[1] if list
     __ap_command_end
     return unless list
 
-    @event_id = RebornAP::SAMSON_CHALLENGE[1]
+    RebornAP.samson_follow
     @list = list
     @index = -1 # execute_command returns true: update moves on to the first command
     @branch.clear
@@ -1445,7 +1542,6 @@ class Game_Event
     RebornAP.event_placed(self, @map_id)
   end
 
-  # refresh picks the last page whose conditions hold
   def refresh
     shown = RebornAP.leader_pages(@map_id, @event)
     return RebornAP.gym_view(@map_id, @event.id) { __ap_refresh } unless shown
