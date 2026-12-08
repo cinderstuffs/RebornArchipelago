@@ -17,3 +17,5 @@ This list will be updated on every new release. If you found a bug that isn't li
 ## Low priority
 
 - If you receive an item you already own 999 instances of, you will not receive it, and a message will warn you about that. Realistically, it would only occur if you farm or buy lots of instances of a filler item.
+
+- If you go to Ametrine Mountain 3F using Waterfall on the second floor and use the ladder on the west, the PULSE Avalugg ice rock will be gone as if you've defeated it, even if you didn't. The ice rock reappears if you leave the area. Was originally a bug, but decided to keep it to avoid potential softlocks.
