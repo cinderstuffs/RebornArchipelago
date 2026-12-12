@@ -269,6 +269,9 @@ module RebornAP
                        step_anime: true, cry: "065Cry" }
   # ev44 the clown trainer Bert, ev106 a wandering Donphan
   MAGICIAN_MOVED = [{ event: 44, x: 42, y: 27, direction: 4 }, { event: 106, x: 42, y: 28 }]
+  # map => [[map, event] copied, id of the copy]. Lapis Water Grid Beryl Grid Key: 468 / 492 dirty water, 491 / 503
+  # clean water (S548 Sewer Cleared)
+  COPIED_EVENTS = { 491 => [[468, 50], 54], 503 => [[492, 39], 43] }.freeze
   # common event "Center Clear": removes the partners (Aya)
   CENTER_CLEAR = 10
   # S479 City Restore; restored map => [pre-restore map, x, y]
@@ -1214,11 +1217,28 @@ module RebornAP
     end
   end
 
+  # the engine caches the map data: the events are added once. `load`: map id => map data
+  def self.map_loaded(map_id, map, &load)
+    copy_event(map_id, map, &load) if COPIED_EVENTS.key?(map_id)
+    add_magician(map_id, map) if map_id == MAGICIAN[:map]
+  end
+
+  # --- copied events (COPIED_EVENTS) ---
+
+  def self.copy_event(map_id, map)
+    (source_map, source_id), id = COPIED_EVENTS[map_id]
+    return if map.events.key?(id)
+
+    event = Marshal.load(Marshal.dump(yield(source_map).events[source_id]))
+    event.id = id
+    map.events[id] = event
+    log("map #{map_id}: event #{source_map}:#{source_id} copied as event #{id}")
+  end
+
   # --- Agate Circus magician (MAGICIAN) ---
 
-  # the engine caches the map data: the events are added once
-  def self.map_loaded(map_id, map)
-    return if map_id != MAGICIAN[:map] || map.events.values.any? { |e| e.name == MAGICIAN[:name] }
+  def self.add_magician(map_id, map)
+    return if map.events.values.any? { |e| e.name == MAGICIAN[:name] }
 
     MAGICIAN_MOVED.each do |spot|
       event = map.events[spot[:event]]
@@ -1559,7 +1579,7 @@ class Cache_Game
 
   def map_load(mapid)
     map = __ap_map_load(mapid)
-    RebornAP.map_loaded(mapid, map)
+    RebornAP.map_loaded(mapid, map) { |id| __ap_map_load(id) }
     map
   end
 end
