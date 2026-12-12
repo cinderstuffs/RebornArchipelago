@@ -403,56 +403,26 @@
    }
   },
   {
-   "name": "E13",
+   "name": "E12b",
    "entrance_from": "E12",
    "rule": {
-    "option": "story_gates",
-    "cases": {
-     "leader": {
-      "event": "Defeat Samson"
-     },
-     "badge": {
-      "item": "Strike Badge"
-     },
-     "both": {
-      "all": [
-       {
-        "event": "Defeat Samson"
-       },
-       {
-        "item": "Strike Badge"
-       }
-      ]
-     }
-    }
-   }
+    "item": "Powder Vial"
+   },
+   "roadblock": "Crustles of Route 2 (maps 358 / 360, Sleep Powder from the strange plants into the Powder Vial): Celestinine Cascade, the Fiore Mansion (E12 Story 8-10) and the mountains lie past them"
+  },
+  {
+   "name": "E13",
+   "entrance_from": "E12b",
+   "rule": {
+    "field_move": "Surf"
+   },
+   "roadblock": "Water past Celestinine Cascade (Celestinine Mountain 1F, map 380): Aya on Ametrine Mountain 2F (map 390 ev25 sets E13 Story 6), then Route 3, the LCCC and Calcenon City"
   },
   {
    "name": "E14",
    "entrance_from": "E13",
    "rule": {
     "all": [
-     {
-      "option": "story_gates",
-      "cases": {
-       "leader": {
-        "event": "Defeat Charlotte"
-       },
-       "badge": {
-        "item": "Cinder Badge"
-       },
-       "both": {
-        "all": [
-         {
-          "event": "Defeat Charlotte"
-         },
-         {
-          "item": "Cinder Badge"
-         }
-        ]
-       }
-      }
-     },
      {
       "field_move": "Surf"
      },
@@ -621,7 +591,7 @@
   },
   {
    "name": "Defeat Samson",
-   "region": "E12",
+   "region": "E12b",
    "vanilla_reward": "Strike Badge",
    "game_flags": [
     "S460 12th badge",
@@ -657,6 +627,27 @@
     "S581 15th badge",
     "badge 12"
    ],
+   "rule": {
+    "option": "story_gates",
+    "cases": {
+     "leader": {
+      "event": "Defeat Samson"
+     },
+     "badge": {
+      "item": "Strike Badge"
+     },
+     "both": {
+      "all": [
+       {
+        "event": "Defeat Samson"
+       },
+       {
+        "item": "Strike Badge"
+       }
+      ]
+     }
+    }
+   },
    "note": "Big Top, map 356 ev43 page 2."
   }
  ],
@@ -851,6 +842,7 @@
     "335:94:0:0",
     "335:98:0:0",
     "339:2:0:0",
+    "340:5:0:0",
     "343:3:0:1",
     "350:2:0:42"
    ]
@@ -925,13 +917,6 @@
     "30:21:0:0",
     "328:2:0:0",
     "381:5:0:0"
-   ]
-  },
-  "Powder Vial": {
-   "symbol": "POWDERVIAL",
-   "checks": [
-    "333:59:0:0",
-    "339:2:0:0"
    ]
   },
   "Purple Shard": {

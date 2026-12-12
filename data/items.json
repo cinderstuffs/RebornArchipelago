@@ -22,7 +22,7 @@
    "symbol": "ABOMASITE",
    "classification": "useful"
   },
-  "Adamant Mint": {
+  "Adamant Mint x5": {
    "id": 825,
    "symbol": "ADAMANTMINT",
    "classification": "filler",
@@ -58,7 +58,7 @@
    "symbol": "ARCHIVEKEY",
    "classification": "progression"
   },
-  "Aspear Berry": {
+  "Aspear Berry x5": {
    "id": 393,
    "symbol": "ASPEARBERRY",
    "classification": "filler",
@@ -154,19 +154,19 @@
    "symbol": "BADGE4",
    "classification": "progression"
   },
-  "Blue Shard": {
+  "Blue Shard x3": {
    "id": 10,
    "symbol": "BLUESHARD",
    "classification": "filler",
    "quantity": 3
   },
-  "Brave Mint": {
+  "Brave Mint x5": {
    "id": 828,
    "symbol": "BRAVEMINT",
    "classification": "filler",
    "quantity": 5
   },
-  "Bug Gem": {
+  "Bug Gem x5": {
    "id": 179,
    "symbol": "BUGGEM",
    "classification": "filler",
@@ -187,7 +187,7 @@
    "symbol": "CALCIUM",
    "classification": "filler"
   },
-  "Calm Mint": {
+  "Calm Mint x5": {
    "id": 837,
    "symbol": "CALMMINT",
    "classification": "filler",
@@ -208,7 +208,7 @@
    "symbol": "CARBOS",
    "classification": "filler"
   },
-  "Careful Mint": {
+  "Careful Mint x5": {
    "id": 839,
    "symbol": "CAREFULMINT",
    "classification": "filler",
@@ -229,18 +229,13 @@
    "symbol": "CHARIZARDITEX",
    "classification": "useful"
   },
-  "Charizardite Y": {
-   "id": 548,
-   "symbol": "CHARIZARDITEY",
-   "classification": "useful"
-  },
-  "Cheri Berry": {
+  "Cheri Berry x5": {
    "id": 389,
    "symbol": "CHERIBERRY",
    "classification": "filler",
    "quantity": 5
   },
-  "Chesto Berry": {
+  "Chesto Berry x5": {
    "id": 390,
    "symbol": "CHESTOBERRY",
    "classification": "filler",
@@ -291,7 +286,7 @@
    "symbol": "COVERFOSSIL",
    "classification": "filler"
   },
-  "Dark Gem": {
+  "Dark Gem x5": {
    "id": 183,
    "symbol": "DARKGEM",
    "classification": "filler",
@@ -332,12 +327,7 @@
    "symbol": "DIREHIT",
    "classification": "filler"
   },
-  "Dragon Fang": {
-   "id": 149,
-   "symbol": "DRAGONFANG",
-   "classification": "useful"
-  },
-  "Dragon Gem": {
+  "Dragon Gem x5": {
    "id": 182,
    "symbol": "DRAGONGEM",
    "classification": "filler",
@@ -393,7 +383,7 @@
    "symbol": "ELECTIRIZER",
    "classification": "filler"
   },
-  "Electric Gem": {
+  "Electric Gem x5": {
    "id": 171,
    "symbol": "ELECTRICGEM",
    "classification": "filler",
@@ -474,7 +464,7 @@
    "symbol": "BELROSEPICTURE",
    "classification": "useful"
   },
-  "Fighting Gem": {
+  "Fighting Gem x5": {
    "id": 174,
    "symbol": "FIGHTINGGEM",
    "classification": "filler",
@@ -485,7 +475,7 @@
    "symbol": "FIGHTINGMEMORY",
    "classification": "filler"
   },
-  "Fire Gem": {
+  "Fire Gem x5": {
    "id": 169,
    "symbol": "FIREGEM",
    "classification": "filler",
@@ -511,7 +501,7 @@
    "symbol": "FLAMEPLATE",
    "classification": "filler"
   },
-  "Flying Gem": {
+  "Flying Gem x5": {
    "id": 177,
    "symbol": "FLYINGGEM",
    "classification": "filler",
@@ -552,7 +542,7 @@
    "symbol": "GENIUSWING",
    "classification": "filler"
   },
-  "Ghost Gem": {
+  "Ghost Gem x5": {
    "id": 181,
    "symbol": "GHOSTGEM",
    "classification": "filler",
@@ -578,7 +568,7 @@
    "symbol": "GOODROD",
    "classification": "useful"
   },
-  "Grass Gem": {
+  "Grass Gem x5": {
    "id": 172,
    "symbol": "GRASSGEM",
    "classification": "filler",
@@ -594,19 +584,19 @@
    "symbol": "BADGE11",
    "classification": "progression"
   },
-  "Great Ball": {
+  "Great Ball x3": {
    "id": 266,
    "symbol": "GREATBALL",
    "classification": "filler",
    "quantity": 3
   },
-  "Green Shard": {
+  "Green Shard x3": {
    "id": 11,
    "symbol": "GREENSHARD",
    "classification": "filler",
    "quantity": 3
   },
-  "Ground Gem": {
+  "Ground Gem x5": {
    "id": 176,
    "symbol": "GROUNDGEM",
    "classification": "filler",
@@ -627,7 +617,7 @@
    "symbol": "HARBORKEY",
    "classification": "progression"
   },
-  "Hasty Mint": {
+  "Hasty Mint x5": {
    "id": 842,
    "symbol": "HASTYMINT",
    "classification": "filler",
@@ -653,7 +643,7 @@
    "symbol": "HEAVYBALL",
    "classification": "filler"
   },
-  "Honey": {
+  "Honey x5": {
    "id": 6,
    "symbol": "HONEY",
    "classification": "filler",
@@ -674,7 +664,7 @@
    "symbol": "IDTAG",
    "classification": "progression"
   },
-  "Ice Gem": {
+  "Ice Gem x5": {
    "id": 173,
    "symbol": "ICEGEM",
    "classification": "filler",
@@ -710,7 +700,7 @@
    "symbol": "ITEMFINDER",
    "classification": "useful"
   },
-  "Jolly Mint": {
+  "Jolly Mint x5": {
    "id": 843,
    "symbol": "JOLLYMINT",
    "classification": "filler",
@@ -721,7 +711,7 @@
    "symbol": "LAXINCENSE",
    "classification": "filler"
   },
-  "Lax Mint": {
+  "Lax Mint x5": {
    "id": 831,
    "symbol": "LAXMINT",
    "classification": "filler",
@@ -732,13 +722,13 @@
    "symbol": "LEAFSTONE",
    "classification": "filler"
   },
-  "Leppa Berry": {
+  "Leppa Berry x5": {
    "id": 394,
    "symbol": "LEPPABERRY",
    "classification": "filler",
    "quantity": 5
   },
-  "Liechi Berry": {
+  "Liechi Berry x5": {
    "id": 441,
    "symbol": "LIECHIBERRY",
    "classification": "filler",
@@ -834,7 +824,7 @@
    "symbol": "METRONOME",
    "classification": "filler"
   },
-  "Mild Mint": {
+  "Mild Mint x5": {
    "id": 834,
    "symbol": "MILDMINT",
    "classification": "filler",
@@ -860,7 +850,7 @@
    "symbol": "MIRRORLURE",
    "classification": "filler"
   },
-  "Modest Mint": {
+  "Modest Mint x5": {
    "id": 833,
    "symbol": "MODESTMINT",
    "classification": "filler",
@@ -891,7 +881,7 @@
    "symbol": "NEVERMELTICE",
    "classification": "useful"
   },
-  "Normal Gem": {
+  "Normal Gem x5": {
    "id": 185,
    "symbol": "NORMALGEM",
    "classification": "filler",
@@ -927,7 +917,7 @@
    "symbol": "BADGE3",
    "classification": "progression"
   },
-  "Oran Berry": {
+  "Oran Berry x5": {
    "id": 395,
    "symbol": "ORANBERRY",
    "classification": "filler",
@@ -953,19 +943,19 @@
    "symbol": "PEARL",
    "classification": "filler"
   },
-  "Pecha Berry": {
+  "Pecha Berry x5": {
    "id": 391,
    "symbol": "PECHABERRY",
    "classification": "filler",
    "quantity": 5
   },
-  "Peppermint": {
+  "Peppermint x5": {
    "id": 528,
    "symbol": "PEPPERMINT",
    "classification": "filler",
    "quantity": 5
   },
-  "Petaya Berry": {
+  "Petaya Berry x5": {
    "id": 444,
    "symbol": "PETAYABERRY",
    "classification": "filler",
@@ -986,13 +976,13 @@
    "symbol": "POISONBARB",
    "classification": "useful"
   },
-  "Poison Gem": {
+  "Poison Gem x5": {
    "id": 175,
    "symbol": "POISONGEM",
    "classification": "filler",
    "quantity": 5
   },
-  "Poké Ball": {
+  "Poké Ball x5": {
    "id": 267,
    "symbol": "POKEBALL",
    "classification": "filler",
@@ -1053,7 +1043,7 @@
    "symbol": "PROTEIN",
    "classification": "filler"
   },
-  "Psychic Gem": {
+  "Psychic Gem x5": {
    "id": 178,
    "symbol": "PSYCHICGEM",
    "classification": "filler",
@@ -1069,7 +1059,7 @@
    "symbol": "PUREINCENSE",
    "classification": "filler"
   },
-  "Purple Shard": {
+  "Purple Shard x3": {
    "id": 9,
    "symbol": "PURPLESHARD",
    "classification": "filler",
@@ -1085,7 +1075,7 @@
    "symbol": "QUICKCLAW",
    "classification": "filler"
   },
-  "Quiet Mint": {
+  "Quiet Mint x5": {
    "id": 836,
    "symbol": "QUIETMINT",
    "classification": "filler",
@@ -1101,7 +1091,7 @@
    "symbol": "RARECANDY",
    "classification": "useful"
   },
-  "Rawst Berry": {
+  "Rawst Berry x5": {
    "id": 392,
    "symbol": "RAWSTBERRY",
    "classification": "filler",
@@ -1137,7 +1127,7 @@
    "symbol": "REDFLUTE",
    "classification": "filler"
   },
-  "Red Shard": {
+  "Red Shard x3": {
    "id": 8,
    "symbol": "REDSHARD",
    "classification": "filler",
@@ -1173,7 +1163,7 @@
    "symbol": "BADGE5",
    "classification": "progression"
   },
-  "Rock Gem": {
+  "Rock Gem x5": {
    "id": 180,
    "symbol": "ROCKGEM",
    "classification": "filler",
@@ -1194,7 +1184,7 @@
    "symbol": "RUBYRING",
    "classification": "useful"
   },
-  "Salac Berry": {
+  "Salac Berry x5": {
    "id": 443,
    "symbol": "SALACBERRY",
    "classification": "filler",
@@ -1215,7 +1205,7 @@
    "symbol": "SEAINCENSE",
    "classification": "filler"
   },
-  "Serious Mint": {
+  "Serious Mint x5": {
    "id": 845,
    "symbol": "SERIOUSMINT",
    "classification": "filler",
@@ -1326,7 +1316,7 @@
    "symbol": "STARDUST",
    "classification": "filler"
   },
-  "Steel Gem": {
+  "Steel Gem x5": {
    "id": 184,
    "symbol": "STEELGEM",
    "classification": "filler",
@@ -1427,6 +1417,11 @@
    "symbol": "TM12",
    "classification": "useful"
   },
+  "TM17 Protect": {
+   "id": 304,
+   "symbol": "TM17",
+   "classification": "useful"
+  },
   "TM18 Rain Dance": {
    "id": 305,
    "symbol": "TM18",
@@ -1520,11 +1515,6 @@
   "TM51 Steel Wing": {
    "id": 338,
    "symbol": "TM51",
-   "classification": "useful"
-  },
-  "TM53 Energy Ball": {
-   "id": 340,
-   "symbol": "TM53",
    "classification": "useful"
   },
   "TM54 False Swipe": {
@@ -1742,7 +1732,7 @@
    "symbol": "TIMERBALL",
    "classification": "filler"
   },
-  "Timid Mint": {
+  "Timid Mint x5": {
    "id": 841,
    "symbol": "TIMIDMINT",
    "classification": "filler",
@@ -1786,14 +1776,14 @@
   "Wailmer Pail": {
    "id": 518,
    "symbol": "WAILMERPAIL",
-   "classification": "filler"
+   "classification": "useful"
   },
   "Warehouse Key": {
    "id": 515,
    "symbol": "WAREHOUSEKEY",
    "classification": "progression"
   },
-  "Water Gem": {
+  "Water Gem x5": {
    "id": 170,
    "symbol": "WATERGEM",
    "classification": "filler",
