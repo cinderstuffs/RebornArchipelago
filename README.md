@@ -2,7 +2,7 @@
 
 An [Archipelago](https://github.com/ArchipelagoMW/Archipelago) randomizer for Pokémon Reborn, a Pokémon fangame.
 
-This is currently a prototype, work is still in progress. For now, only checks up until Luna (9th Gym Leader) have been implemented and tested.
+This is currently a prototype, work is still in progress. For now, only checks up until Ciel (13th Gym Leader) have been implemented and tested.
 
 A PopTracker is also available to help. It tracks all maps and items available, while considering logic and roadblocks.
 
