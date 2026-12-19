@@ -64,11 +64,28 @@ class TestGoalLuna(RebornTestBase):
         self.assertBeatable(True)
 
 
-class TestGoalCiel(RebornTestBase):
-    options = {"goal": "defeat_ciel"}
+LATE_EVENTS = ["Defeat Terra", "Defeat Ciel", "Defeat Adrienn", "Defeat Titania", "Defeat Amaria"]
 
-    def test_needs_ciel(self) -> None:
-        self.collect_all_but(["TMX5 Waterfall", "Defeat Terra", "Defeat Ciel"])  # events: from the logic only
+
+class TestGoalAmaria(RebornTestBase):
+    options = {"goal": "defeat_amaria", "badges": "shuffled", "story_gates": "leader"}
+
+    def test_needs_amaria(self) -> None:
+        self.collect_all_but(["TMX5 Waterfall", *LATE_EVENTS])  # events: from the logic only
         self.assertBeatable(False)
         self.collect_by_name(["TMX5 Waterfall"])
         self.assertBeatable(True)
+
+
+class TestRockClimb(RebornTestBase):
+    options = {"goal": "defeat_amaria", "badges": "shuffled", "story_gates": "badge"}
+
+    def test_needs_tmx9_and_every_badge(self) -> None:
+        self.collect_all_but(["TMX9 Rock Climb", "Torrent Badge", *LATE_EVENTS])
+        self.assertFalse(self.can_reach_location("Route 2 - Aerodactylite"))
+        self.collect_by_name(["TMX9 Rock Climb"])
+        self.assertFalse(self.can_reach_location("Route 2 - Aerodactylite"))
+        self.assertFalse(self.can_reach_region("E18"))
+        self.collect_by_name(["Torrent Badge"])
+        self.assertTrue(self.can_reach_location("Route 2 - Aerodactylite"))
+        self.assertTrue(self.can_reach_region("E18"))

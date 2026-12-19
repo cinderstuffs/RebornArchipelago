@@ -1,12 +1,17 @@
 {
  "meta": {
-  "scope": "Badges 1-13 (Volt, Canopy, Cocoon, Omen, Blight, Rime, Standard, Millennium, Eclipse, Strike, Cinder, Gravity, Suspension): story from the intro to Ciel",
+  "scope": "Badges 1-16 (Volt, Canopy, Cocoon, Omen, Blight, Rime, Standard, Millennium, Eclipse, Strike, Cinder, Gravity, Suspension, Amaranth, Alloy, Torrent): story from the intro to Amaria",
   "game_version": "19.5.43",
   "generated_by": "worlds/pokemon_reborn/tools: prep_data.sh, run_play.py, missables.py, deps.py --bag, build_checks.py, export_apworld.py",
   "location_id": "map * 100000 + event * 100 + event_index",
   "item_id": "Reborn item :ID (Scripts/Reborn/itemtext.rb); badge n = 10000 + n"
  },
  "items": {
+  "'R' Key": {
+   "id": 686,
+   "symbol": "RKEY",
+   "classification": "progression"
+  },
   "'Rare Candy'": {
    "id": 599,
    "symbol": "DRARECANDY",
@@ -22,6 +27,11 @@
    "symbol": "ABOMASITE",
    "classification": "useful"
   },
+  "Absolite": {
+   "id": 538,
+   "symbol": "ABSOLITE",
+   "classification": "useful"
+  },
   "Adamant Mint x5": {
    "id": 825,
    "symbol": "ADAMANTMINT",
@@ -32,6 +42,31 @@
    "id": 539,
    "symbol": "AERODACTYLITE",
    "classification": "useful"
+  },
+  "Aggronite": {
+   "id": 540,
+   "symbol": "AGGRONITE",
+   "classification": "useful"
+  },
+  "Alloy Badge": {
+   "id": 10014,
+   "symbol": "BADGE14",
+   "classification": "progression"
+  },
+  "Aloraichium-Z": {
+   "id": 754,
+   "symbol": "ALORAICHIUMZ",
+   "classification": "useful"
+  },
+  "Altarianite": {
+   "id": 623,
+   "symbol": "ALTARIANITE",
+   "classification": "useful"
+  },
+  "Amaranth Badge": {
+   "id": 10013,
+   "symbol": "BADGE13",
+   "classification": "progression"
   },
   "Amethyst Pendant": {
    "id": 534,
@@ -48,10 +83,20 @@
    "symbol": "AMPLIFIELDROCK",
    "classification": "filler"
   },
+  "Amulet Coin": {
+   "id": 78,
+   "symbol": "AMULETCOIN",
+   "classification": "useful"
+  },
   "Antidote": {
    "id": 224,
    "symbol": "ANTIDOTE",
    "classification": "filler"
+  },
+  "Apophyll Application": {
+   "id": 682,
+   "symbol": "APOPHYLLAPP",
+   "classification": "useful"
   },
   "Archive Key": {
    "id": 862,
@@ -64,10 +109,25 @@
    "classification": "filler",
    "quantity": 5
   },
+  "Assault Vest": {
+   "id": 543,
+   "symbol": "ASSAULTVEST",
+   "classification": "useful"
+  },
+  "Audinite": {
+   "id": 622,
+   "symbol": "AUDINITE",
+   "classification": "useful"
+  },
   "Awakening": {
    "id": 223,
    "symbol": "AWAKENING",
    "classification": "filler"
+  },
+  "Balm Mushroom": {
+   "id": 40,
+   "symbol": "BALMMUSHROOM",
+   "classification": "progression"
   },
   "Banettite": {
    "id": 544,
@@ -87,6 +147,11 @@
   "Battle Pass- Suspension": {
    "id": 641,
    "symbol": "BATTLEPASS3",
+   "classification": "useful"
+  },
+  "Beedrillite": {
+   "id": 621,
+   "symbol": "BEEDRILLITE",
    "classification": "useful"
   },
   "Beryl Grid Key": {
@@ -129,6 +194,11 @@
    "symbol": "BLACKBELT",
    "classification": "useful"
   },
+  "Black Flute": {
+   "id": 4,
+   "symbol": "BLACKFLUTE",
+   "classification": "filler"
+  },
   "Black Glasses": {
    "id": 150,
    "symbol": "BLACKGLASSES",
@@ -154,11 +224,22 @@
    "symbol": "BADGE4",
    "classification": "progression"
   },
+  "Blue Flute": {
+   "id": 497,
+   "symbol": "BLUEFLUTE",
+   "classification": "filler"
+  },
   "Blue Shard x3": {
    "id": 10,
    "symbol": "BLUESHARD",
    "classification": "filler",
    "quantity": 3
+  },
+  "Bold Mint x5": {
+   "id": 829,
+   "symbol": "BOLDMINT",
+   "classification": "filler",
+   "quantity": 5
   },
   "Brave Mint x5": {
    "id": 828,
@@ -176,6 +257,11 @@
    "id": 704,
    "symbol": "BUGMEMORY",
    "classification": "filler"
+  },
+  "Buginium-Z": {
+   "id": 718,
+   "symbol": "BUGINIUMZ",
+   "classification": "useful"
   },
   "Burn Heal": {
    "id": 225,
@@ -214,6 +300,16 @@
    "classification": "filler",
    "quantity": 5
   },
+  "Catching Charm: Amethyst": {
+   "id": 871,
+   "symbol": "CATCHINGCHARM4",
+   "classification": "useful"
+  },
+  "Catching Charm: Ruby": {
+   "id": 847,
+   "symbol": "CATCHINGCHARM",
+   "classification": "useful"
+  },
   "Cell Battery": {
    "id": 99,
    "symbol": "CELLBATTERY",
@@ -246,9 +342,24 @@
    "symbol": "CHEWINGGUM",
    "classification": "filler"
   },
+  "Choice Band": {
+   "id": 81,
+   "symbol": "CHOICEBAND",
+   "classification": "useful"
+  },
   "Cinder Badge": {
    "id": 10010,
    "symbol": "BADGE10",
+   "classification": "progression"
+  },
+  "Circus Application": {
+   "id": 679,
+   "symbol": "CIRCUSAPP",
+   "classification": "useful"
+  },
+  "Classified Information": {
+   "id": 683,
+   "symbol": "KINSOKUJIKOU",
    "classification": "progression"
   },
   "Clever Wing": {
@@ -271,6 +382,16 @@
    "symbol": "COMMONCANDY",
    "classification": "filler"
   },
+  "Construction App": {
+   "id": 681,
+   "symbol": "CONSTRUCTIONAPP",
+   "classification": "useful"
+  },
+  "Coral Key": {
+   "id": 664,
+   "symbol": "CORALKEY",
+   "classification": "progression"
+  },
   "Corrupted Poké Ball": {
    "id": 610,
    "symbol": "CORRUPTEDBALL",
@@ -285,6 +406,37 @@
    "id": 35,
    "symbol": "COVERFOSSIL",
    "classification": "filler"
+  },
+  "Critical Application": {
+   "id": 672,
+   "symbol": "CRITICALAPP",
+   "classification": "filler"
+  },
+  "Crystal Ball": {
+   "id": 685,
+   "symbol": "CRYSTALBALL",
+   "classification": "useful"
+  },
+  "Custap Berry x5": {
+   "id": 450,
+   "symbol": "CUSTAPBERRY",
+   "classification": "filler",
+   "quantity": 5
+  },
+  "Cycle Application": {
+   "id": 677,
+   "symbol": "CYCLEAPP",
+   "classification": "filler"
+  },
+  "DJ Arc Autograph": {
+   "id": 666,
+   "symbol": "ARCAUTOGRAPH",
+   "classification": "progression"
+  },
+  "Damp Mulch": {
+   "id": 60,
+   "symbol": "DAMPMULCH",
+   "classification": "progression"
   },
   "Dark Gem x5": {
    "id": 183,
@@ -312,6 +464,11 @@
    "symbol": "DAWNSTONE",
    "classification": "filler"
   },
+  "Decidium-Z": {
+   "id": 756,
+   "symbol": "DECIDIUMZ",
+   "classification": "useful"
+  },
   "Deep Sea Scale": {
    "id": 194,
    "symbol": "DEEPSEASCALE",
@@ -322,10 +479,30 @@
    "symbol": "DEEPSEATOOTH",
    "classification": "filler"
   },
+  "Devon Scope Model": {
+   "id": 687,
+   "symbol": "DEVONSCOPEM",
+   "classification": "progression"
+  },
+  "Diamond Ring": {
+   "id": 661,
+   "symbol": "DIAMONDRING",
+   "classification": "progression"
+  },
   "Dire Hit": {
    "id": 489,
    "symbol": "DIREHIT",
    "classification": "filler"
+  },
+  "Draco Plate": {
+   "id": 166,
+   "symbol": "DRACOPLATE",
+   "classification": "useful"
+  },
+  "Dragon Fang": {
+   "id": 149,
+   "symbol": "DRAGONFANG",
+   "classification": "useful"
   },
   "Dragon Gem x5": {
    "id": 182,
@@ -342,6 +519,16 @@
    "id": 203,
    "symbol": "DRAGONSCALE",
    "classification": "filler"
+  },
+  "Dragonium-Z": {
+   "id": 722,
+   "symbol": "DRAGONIUMZ",
+   "classification": "useful"
+  },
+  "Dread Plate": {
+   "id": 167,
+   "symbol": "DREADPLATE",
+   "classification": "useful"
   },
   "Dubious Disc": {
    "id": 205,
@@ -378,6 +565,11 @@
    "symbol": "EEVIUMZ",
    "classification": "useful"
   },
+  "Eject Button": {
+   "id": 72,
+   "symbol": "EJECTBUTTON",
+   "classification": "useful"
+  },
   "Electirizer": {
    "id": 207,
    "symbol": "ELECTIRIZER",
@@ -388,6 +580,11 @@
    "symbol": "ELECTRICGEM",
    "classification": "filler",
    "quantity": 5
+  },
+  "Electric Memory": {
+   "id": 696,
+   "symbol": "ELECTRICMEMORY",
+   "classification": "filler"
   },
   "Elemental Seed": {
    "id": 774,
@@ -449,10 +646,46 @@
    "symbol": "EXPCANDYXS",
    "classification": "filler"
   },
+  "Expert Belt": {
+   "id": 101,
+   "symbol": "EXPERTBELT",
+   "classification": "useful"
+  },
+  "F1 Key": {
+   "id": 656,
+   "symbol": "F1KEY",
+   "classification": "progression"
+  },
+  "F10 Key": {
+   "id": 657,
+   "symbol": "F10KEY",
+   "classification": "progression"
+  },
+  "F14 Key": {
+   "id": 658,
+   "symbol": "F14KEY",
+   "classification": "progression"
+  },
+  "F34 Key": {
+   "id": 659,
+   "symbol": "F34KEY",
+   "classification": "progression"
+  },
+  "Fairium-Z": {
+   "id": 726,
+   "symbol": "FAIRIUMZ",
+   "classification": "useful"
+  },
   "Fairy Feather": {
    "id": 2000,
    "symbol": "FAIRYFEATHER",
    "classification": "useful"
+  },
+  "Fairy Gem x5": {
+   "id": 660,
+   "symbol": "FAIRYGEM",
+   "classification": "filler",
+   "quantity": 5
   },
   "Fairy Memory": {
    "id": 710,
@@ -490,6 +723,16 @@
    "id": 12,
    "symbol": "FIRESTONE",
    "classification": "filler"
+  },
+  "Firium-Z": {
+   "id": 730,
+   "symbol": "FIRIUMZ",
+   "classification": "useful"
+  },
+  "Fist Plate": {
+   "id": 158,
+   "symbol": "FISTPLATE",
+   "classification": "useful"
   },
   "Flame Orb": {
    "id": 115,
@@ -537,6 +780,11 @@
    "symbol": "FULLRESTORE",
    "classification": "filler"
   },
+  "GUM Key": {
+   "id": 663,
+   "symbol": "GUMKEY",
+   "classification": "progression"
+  },
   "Genius Wing": {
    "id": 260,
    "symbol": "GENIUSWING",
@@ -563,10 +811,30 @@
    "symbol": "GIFTBOX",
    "classification": "useful"
   },
+  "Glalitite": {
+   "id": 618,
+   "symbol": "GLALITITE",
+   "classification": "useful"
+  },
+  "Glamazonia App": {
+   "id": 675,
+   "symbol": "GLAMAPP",
+   "classification": "filler"
+  },
+  "Glitter Ball": {
+   "id": 864,
+   "symbol": "GLITTERBALL",
+   "classification": "filler"
+  },
   "Good Rod": {
    "id": 505,
    "symbol": "GOODROD",
    "classification": "useful"
+  },
+  "Gooey Mulch": {
+   "id": 62,
+   "symbol": "GOOEYMULCH",
+   "classification": "progression"
   },
   "Grass Gem x5": {
    "id": 172,
@@ -578,6 +846,11 @@
    "id": 697,
    "symbol": "GRASSMEMORY",
    "classification": "filler"
+  },
+  "Grassium-Z": {
+   "id": 736,
+   "symbol": "GRASSIUMZ",
+   "classification": "useful"
   },
   "Gravity Badge": {
    "id": 10011,
@@ -602,6 +875,11 @@
    "classification": "filler",
    "quantity": 5
   },
+  "Growth Mulch": {
+   "id": 59,
+   "symbol": "GROWTHMULCH",
+   "classification": "progression"
+  },
   "Guard Spec.": {
    "id": 492,
    "symbol": "GUARDSPEC",
@@ -617,11 +895,21 @@
    "symbol": "HARBORKEY",
    "classification": "progression"
   },
+  "Hard Stone": {
+   "id": 147,
+   "symbol": "HARDSTONE",
+   "classification": "filler"
+  },
   "Hasty Mint x5": {
    "id": 842,
    "symbol": "HASTYMINT",
    "classification": "filler",
    "quantity": 5
+  },
+  "Headphones": {
+   "id": 668,
+   "symbol": "HEADPHONES",
+   "classification": "progression"
   },
   "Health Wing": {
    "id": 257,
@@ -643,11 +931,21 @@
    "symbol": "HEAVYBALL",
    "classification": "filler"
   },
+  "Heracronite": {
+   "id": 553,
+   "symbol": "HERACRONITE",
+   "classification": "useful"
+  },
   "Honey x5": {
    "id": 6,
    "symbol": "HONEY",
    "classification": "filler",
    "quantity": 5
+  },
+  "Houndoominite": {
+   "id": 554,
+   "symbol": "HOUNDOOMINITE",
+   "classification": "useful"
   },
   "House Key": {
    "id": 615,
@@ -675,15 +973,46 @@
    "symbol": "ICEHEAL",
    "classification": "filler"
   },
+  "Ice Memory": {
+   "id": 698,
+   "symbol": "ICEMEMORY",
+   "classification": "filler"
+  },
   "Ice Stone": {
    "id": 692,
    "symbol": "ICESTONE",
    "classification": "filler"
   },
+  "Icicle Plate": {
+   "id": 157,
+   "symbol": "ICICLEPLATE",
+   "classification": "useful"
+  },
+  "Icium-Z": {
+   "id": 740,
+   "symbol": "ICIUMZ",
+   "classification": "useful"
+  },
   "Ill-Fated Doll": {
    "id": 614,
    "symbol": "ILLFATEDDOLL",
    "classification": "filler"
+  },
+  "Impish Mint x5": {
+   "id": 830,
+   "symbol": "IMPISHMINT",
+   "classification": "filler",
+   "quantity": 5
+  },
+  "Incinium-Z": {
+   "id": 758,
+   "symbol": "INCINIUMZ",
+   "classification": "useful"
+  },
+  "Insect Plate": {
+   "id": 163,
+   "symbol": "INSECTPLATE",
+   "classification": "useful"
   },
   "Iron": {
    "id": 253,
@@ -695,6 +1024,11 @@
    "symbol": "IRONBALL",
    "classification": "filler"
   },
+  "Iron Plate": {
+   "id": 168,
+   "symbol": "IRONPLATE",
+   "classification": "useful"
+  },
   "Itemfinder": {
    "id": 507,
    "symbol": "ITEMFINDER",
@@ -705,6 +1039,41 @@
    "symbol": "JOLLYMINT",
    "classification": "filler",
    "quantity": 5
+  },
+  "K2 Key": {
+   "id": 649,
+   "symbol": "K2KEY",
+   "classification": "progression"
+  },
+  "K22 Key": {
+   "id": 651,
+   "symbol": "K22KEY",
+   "classification": "progression"
+  },
+  "K33 Key": {
+   "id": 652,
+   "symbol": "K33KEY",
+   "classification": "progression"
+  },
+  "K5 Key": {
+   "id": 650,
+   "symbol": "K5KEY",
+   "classification": "progression"
+  },
+  "Kangaskhanite": {
+   "id": 557,
+   "symbol": "KANGASKHANITE",
+   "classification": "useful"
+  },
+  "King's Rock": {
+   "id": 109,
+   "symbol": "KINGSROCK",
+   "classification": "filler"
+  },
+  "Lava Cookie": {
+   "id": 229,
+   "symbol": "LAVACOOKIE",
+   "classification": "filler"
   },
   "Lax Incense": {
    "id": 127,
@@ -722,17 +1091,37 @@
    "symbol": "LEAFSTONE",
    "classification": "filler"
   },
+  "Leftovers": {
+   "id": 93,
+   "symbol": "LEFTOVERS",
+   "classification": "useful"
+  },
   "Leppa Berry x5": {
    "id": 394,
    "symbol": "LEPPABERRY",
    "classification": "filler",
    "quantity": 5
   },
+  "Level Ball": {
+   "id": 282,
+   "symbol": "LEVELBALL",
+   "classification": "filler"
+  },
+  "Library Application": {
+   "id": 670,
+   "symbol": "LIBRARYAPP",
+   "classification": "useful"
+  },
   "Liechi Berry x5": {
    "id": 441,
    "symbol": "LIECHIBERRY",
    "classification": "filler",
    "quantity": 5
+  },
+  "Life Orb": {
+   "id": 100,
+   "symbol": "LIFEORB",
+   "classification": "useful"
   },
   "Light Ball": {
    "id": 186,
@@ -744,6 +1133,16 @@
    "symbol": "LINKSTONE",
    "classification": "filler"
   },
+  "Lopunnite": {
+   "id": 629,
+   "symbol": "LOPUNNITE",
+   "classification": "useful"
+  },
+  "Luck Incense": {
+   "id": 129,
+   "symbol": "LUCKINCENSE",
+   "classification": "useful"
+  },
   "Lucky Egg": {
    "id": 76,
    "symbol": "LUCKYEGG",
@@ -753,6 +1152,11 @@
    "id": 275,
    "symbol": "LUXURYBALL",
    "classification": "filler"
+  },
+  "Lycanium-Z": {
+   "id": 783,
+   "symbol": "LYCANIUMZ",
+   "classification": "useful"
   },
   "Macho Brace": {
    "id": 120,
@@ -779,9 +1183,24 @@
    "symbol": "MAGNETPOWDER",
    "classification": "useful"
   },
+  "Magnetic Lure": {
+   "id": 873,
+   "symbol": "MAGNETICLURE",
+   "classification": "useful"
+  },
+  "Mawilite": {
+   "id": 564,
+   "symbol": "MAWILITE",
+   "classification": "useful"
+  },
   "Max Elixir": {
    "id": 248,
    "symbol": "MAXELIXIR",
+   "classification": "filler"
+  },
+  "Max Ether": {
+   "id": 246,
+   "symbol": "MAXETHER",
    "classification": "filler"
   },
   "Max Potion": {
@@ -799,9 +1218,29 @@
    "symbol": "MAXREVIVE",
    "classification": "filler"
   },
+  "McKrezzy Autograph": {
+   "id": 667,
+   "symbol": "MCKREZZYAUTOGRAPH",
+   "classification": "progression"
+  },
   "Meadow Plate": {
    "id": 156,
    "symbol": "MEADOWPLATE",
+   "classification": "useful"
+  },
+  "Medichamite": {
+   "id": 565,
+   "symbol": "MEDICHAMITE",
+   "classification": "useful"
+  },
+  "Medicine Application": {
+   "id": 673,
+   "symbol": "MEDICINEAPP",
+   "classification": "useful"
+  },
+  "Mega-Z Ring": {
+   "id": 566,
+   "symbol": "MEGARING",
    "classification": "useful"
   },
   "Membership Card": {
@@ -835,6 +1274,16 @@
    "symbol": "BADGE7",
    "classification": "progression"
   },
+  "Mimikium-Z": {
+   "id": 785,
+   "symbol": "MIMIKIUMZ",
+   "classification": "useful"
+  },
+  "Mind Plate": {
+   "id": 162,
+   "symbol": "MINDPLATE",
+   "classification": "useful"
+  },
   "Mining Kit": {
    "id": 517,
    "symbol": "MININGKIT",
@@ -861,9 +1310,24 @@
    "symbol": "MOOMOOMILK",
    "classification": "filler"
   },
+  "Moon Ball": {
+   "id": 287,
+   "symbol": "MOONBALL",
+   "classification": "filler"
+  },
   "Moon Stone": {
    "id": 16,
    "symbol": "MOONSTONE",
+   "classification": "filler"
+  },
+  "Muscle Band": {
+   "id": 103,
+   "symbol": "MUSCLEBAND",
+   "classification": "filler"
+  },
+  "Muscle Wing": {
+   "id": 258,
+   "symbol": "MUSCLEWING",
    "classification": "filler"
   },
   "Mystic Water": {
@@ -881,11 +1345,21 @@
    "symbol": "NEVERMELTICE",
    "classification": "useful"
   },
+  "Nightclub Application": {
+   "id": 676,
+   "symbol": "NIGHTCLUBAPP",
+   "classification": "useful"
+  },
   "Normal Gem x5": {
    "id": 185,
    "symbol": "NORMALGEM",
    "classification": "filler",
    "quantity": 5
+  },
+  "Normalium-Z": {
+   "id": 742,
+   "symbol": "NORMALIUMZ",
+   "classification": "useful"
   },
   "Nugget": {
    "id": 47,
@@ -928,6 +1402,16 @@
    "symbol": "OVALCHARM",
    "classification": "filler"
   },
+  "Oval Stone": {
+   "id": 211,
+   "symbol": "OVALSTONE",
+   "classification": "filler"
+  },
+  "PP Max": {
+   "id": 250,
+   "symbol": "PPMAX",
+   "classification": "filler"
+  },
   "PP Up": {
    "id": 249,
    "symbol": "PPUP",
@@ -961,9 +1445,24 @@
    "classification": "filler",
    "quantity": 5
   },
+  "Pidgeotite": {
+   "id": 627,
+   "symbol": "PIDGEOTITE",
+   "classification": "useful"
+  },
   "Pikanium-Z": {
    "id": 764,
    "symbol": "PIKANIUMZ",
+   "classification": "useful"
+  },
+  "Pink Pearl": {
+   "id": 684,
+   "symbol": "PINKPEARL",
+   "classification": "progression"
+  },
+  "Pixie Plate": {
+   "id": 570,
+   "symbol": "PIXIEPLATE",
    "classification": "useful"
   },
   "Plume Fossil": {
@@ -981,6 +1480,16 @@
    "symbol": "POISONGEM",
    "classification": "filler",
    "quantity": 5
+  },
+  "Poison Memory": {
+   "id": 700,
+   "symbol": "POISONMEMORY",
+   "classification": "filler"
+  },
+  "Poisonium-Z": {
+   "id": 744,
+   "symbol": "POISONIUMZ",
+   "classification": "useful"
   },
   "Poké Ball x5": {
    "id": 267,
@@ -1017,6 +1526,11 @@
    "id": 37,
    "symbol": "PRETTYWING",
    "classification": "filler"
+  },
+  "Primarium-Z": {
+   "id": 760,
+   "symbol": "PRIMARIUMZ",
+   "classification": "useful"
   },
   "Prism Scale": {
    "id": 210,
@@ -1081,10 +1595,20 @@
    "classification": "filler",
    "quantity": 5
   },
+  "Radio Transceiver": {
+   "id": 689,
+   "symbol": "RADIOCOMM",
+   "classification": "filler"
+  },
   "Rainbow Scent": {
    "id": 1002,
    "symbol": "RAINBOWSCENT",
    "classification": "useful"
+  },
+  "Rare Bone": {
+   "id": 51,
+   "symbol": "RAREBONE",
+   "classification": "filler"
   },
   "Rare Candy": {
    "id": 263,
@@ -1138,6 +1662,26 @@
    "symbol": "REDHOTS",
    "classification": "filler"
   },
+  "Relic Copper": {
+   "id": 52,
+   "symbol": "RELICCOPPER",
+   "classification": "filler"
+  },
+  "Relic Gold": {
+   "id": 54,
+   "symbol": "RELICGOLD",
+   "classification": "filler"
+  },
+  "Relic Silver": {
+   "id": 53,
+   "symbol": "RELICSILVER",
+   "classification": "filler"
+  },
+  "Relic Vase": {
+   "id": 55,
+   "symbol": "RELICVASE",
+   "classification": "filler"
+  },
   "Repeat Ball": {
    "id": 273,
    "symbol": "REPEATBALL",
@@ -1146,6 +1690,31 @@
   "Repel": {
    "id": 1,
    "symbol": "REPEL",
+   "classification": "filler"
+  },
+  "Reset Disc- ATK": {
+   "id": 643,
+   "symbol": "ATKRESETBAG",
+   "classification": "filler"
+  },
+  "Reset Disc- DEF": {
+   "id": 644,
+   "symbol": "DEFRESETBAG",
+   "classification": "filler"
+  },
+  "Reset Disc- HP": {
+   "id": 642,
+   "symbol": "HPRESETBAG",
+   "classification": "filler"
+  },
+  "Reset Disc- SPATK": {
+   "id": 645,
+   "symbol": "SPARESETBAG",
+   "classification": "filler"
+  },
+  "Reset Disc- SPDEF": {
+   "id": 646,
+   "symbol": "SPDRESETBAG",
    "classification": "filler"
   },
   "Resist Wing": {
@@ -1174,15 +1743,61 @@
    "symbol": "ROCKINCENSE",
    "classification": "filler"
   },
+  "Rock Memory": {
+   "id": 705,
+   "symbol": "ROCKMEMORY",
+   "classification": "filler"
+  },
+  "Rockium-Z": {
+   "id": 748,
+   "symbol": "ROCKIUMZ",
+   "classification": "useful"
+  },
+  "Rocky Helmet": {
+   "id": 71,
+   "symbol": "ROCKYHELMET",
+   "classification": "useful"
+  },
   "Rose Incense": {
    "id": 133,
    "symbol": "ROSEINCENSE",
    "classification": "filler"
   },
+  "Roseli Berry x5": {
+   "id": 571,
+   "symbol": "ROSELIBERRY",
+   "classification": "filler",
+   "quantity": 5
+  },
   "Ruby Ring": {
    "id": 535,
    "symbol": "RUBYRING",
    "classification": "useful"
+  },
+  "S12 Key": {
+   "id": 655,
+   "symbol": "S12KEY",
+   "classification": "progression"
+  },
+  "S4 Key": {
+   "id": 653,
+   "symbol": "S4KEY",
+   "classification": "progression"
+  },
+  "S9 Key": {
+   "id": 654,
+   "symbol": "S9KEY",
+   "classification": "progression"
+  },
+  "SOLICE Application": {
+   "id": 680,
+   "symbol": "SOLICEAPP",
+   "classification": "useful"
+  },
+  "Safety Goggles": {
+   "id": 573,
+   "symbol": "SAFETYGOGGLES",
+   "classification": "filler"
   },
   "Salac Berry x5": {
    "id": 443,
@@ -1190,10 +1805,20 @@
    "classification": "filler",
    "quantity": 5
   },
+  "Salon Application": {
+   "id": 674,
+   "symbol": "SALONAPP",
+   "classification": "filler"
+  },
   "Salt-Water Taffy": {
    "id": 529,
    "symbol": "SALTWATERTAFFY",
    "classification": "filler"
+  },
+  "Sapphire Bracelets": {
+   "id": 778,
+   "symbol": "SAPPHIREBRACELETS",
+   "classification": "useful"
   },
   "Scope Lens": {
    "id": 106,
@@ -1251,6 +1876,11 @@
    "symbol": "SILKSCARF",
    "classification": "useful"
   },
+  "Silph Application": {
+   "id": 678,
+   "symbol": "SILPHAPP",
+   "classification": "useful"
+  },
   "Silver Card": {
    "id": 613,
    "symbol": "SILVERCARD",
@@ -1264,6 +1894,32 @@
   "Silver Ring": {
    "id": 596,
    "symbol": "SILVERRING",
+   "classification": "progression"
+  },
+  "Silvon Scope": {
+   "id": 688,
+   "symbol": "DEVONSCOPE",
+   "classification": "useful"
+  },
+  "Sitrus Berry x5": {
+   "id": 398,
+   "symbol": "SITRUSBERRY",
+   "classification": "filler",
+   "quantity": 5
+  },
+  "Sky Plate": {
+   "id": 161,
+   "symbol": "SKYPLATE",
+   "classification": "useful"
+  },
+  "Slowbronite": {
+   "id": 631,
+   "symbol": "SLOWBRONITE",
+   "classification": "useful"
+  },
+  "Slowpoke Tail": {
+   "id": 50,
+   "symbol": "SLOWPOKETAIL",
    "classification": "progression"
   },
   "Smoke Ball": {
@@ -1296,10 +1952,25 @@
    "symbol": "SPELLTAG",
    "classification": "useful"
   },
+  "Splash Plate": {
+   "id": 154,
+   "symbol": "SPLASHPLATE",
+   "classification": "useful"
+  },
   "Spooky Plate": {
    "id": 165,
    "symbol": "SPOOKYPLATE",
    "classification": "useful"
+  },
+  "Spyce Application": {
+   "id": 669,
+   "symbol": "SPYCEAPP",
+   "classification": "useful"
+  },
+  "Stable Mulch": {
+   "id": 61,
+   "symbol": "STABLEMULCH",
+   "classification": "progression"
   },
   "Standard Badge": {
    "id": 10006,
@@ -1322,10 +1993,25 @@
    "classification": "filler",
    "quantity": 5
   },
+  "Steel Memory": {
+   "id": 709,
+   "symbol": "STEELMEMORY",
+   "classification": "filler"
+  },
+  "Steelixite": {
+   "id": 625,
+   "symbol": "STEELIXITE",
+   "classification": "useful"
+  },
   "Sticky Barb": {
    "id": 117,
    "symbol": "STICKYBARB",
    "classification": "filler"
+  },
+  "Stone Plate": {
+   "id": 164,
+   "symbol": "STONEPLATE",
+   "classification": "useful"
   },
   "Strike Badge": {
    "id": 10009,
@@ -1357,6 +2043,16 @@
    "symbol": "BADGE12",
    "classification": "progression"
   },
+  "Sweet Application": {
+   "id": 671,
+   "symbol": "SWEETAPP",
+   "classification": "useful"
+  },
+  "Sweet Heart": {
+   "id": 236,
+   "symbol": "SWEETHEART",
+   "classification": "filler"
+  },
   "Swift Wing": {
    "id": 262,
    "symbol": "SWIFTWING",
@@ -1377,6 +2073,11 @@
    "symbol": "TM03",
    "classification": "useful"
   },
+  "TM04 Calm Mind": {
+   "id": 291,
+   "symbol": "TM04",
+   "classification": "useful"
+  },
   "TM05 Roar": {
    "id": 292,
    "symbol": "TM05",
@@ -1390,6 +2091,11 @@
   "TM07 Hail": {
    "id": 294,
    "symbol": "TM07",
+   "classification": "useful"
+  },
+  "TM08 Bulk Up": {
+   "id": 295,
+   "symbol": "TM08",
    "classification": "useful"
   },
   "TM09 Venoshock": {
@@ -1417,6 +2123,16 @@
    "symbol": "TM12",
    "classification": "useful"
   },
+  "TM15 Hyper Beam": {
+   "id": 302,
+   "symbol": "TM15",
+   "classification": "useful"
+  },
+  "TM16 Light Screen": {
+   "id": 303,
+   "symbol": "TM16",
+   "classification": "useful"
+  },
   "TM17 Protect": {
    "id": 304,
    "symbol": "TM17",
@@ -1425,6 +2141,11 @@
   "TM18 Rain Dance": {
    "id": 305,
    "symbol": "TM18",
+   "classification": "useful"
+  },
+  "TM19 Roost": {
+   "id": 306,
+   "symbol": "TM19",
    "classification": "useful"
   },
   "TM20 Safeguard": {
@@ -1442,6 +2163,16 @@
    "symbol": "TM23",
    "classification": "useful"
   },
+  "TM28 Leech Life": {
+   "id": 315,
+   "symbol": "TM28",
+   "classification": "useful"
+  },
+  "TM30 Shadow Ball": {
+   "id": 317,
+   "symbol": "TM30",
+   "classification": "useful"
+  },
   "TM31 Brick Break": {
    "id": 318,
    "symbol": "TM31",
@@ -1452,6 +2183,11 @@
    "symbol": "TM32",
    "classification": "useful"
   },
+  "TM33 Reflect": {
+   "id": 320,
+   "symbol": "TM33",
+   "classification": "useful"
+  },
   "TM34 Sludge Wave": {
    "id": 321,
    "symbol": "TM34",
@@ -1460,6 +2196,11 @@
   "TM35 Flamethrower": {
    "id": 322,
    "symbol": "TM35",
+   "classification": "useful"
+  },
+  "TM36 Sludge Bomb": {
+   "id": 323,
+   "symbol": "TM36",
    "classification": "useful"
   },
   "TM37 Sandstorm": {
@@ -1517,9 +2258,24 @@
    "symbol": "TM51",
    "classification": "useful"
   },
+  "TM52 Focus Blast": {
+   "id": 339,
+   "symbol": "TM52",
+   "classification": "useful"
+  },
+  "TM53 Energy Ball": {
+   "id": 340,
+   "symbol": "TM53",
+   "classification": "useful"
+  },
   "TM54 False Swipe": {
    "id": 341,
    "symbol": "TM54",
+   "classification": "useful"
+  },
+  "TM55 Scald": {
+   "id": 342,
+   "symbol": "TM55",
    "classification": "useful"
   },
   "TM56 Fling": {
@@ -1535,6 +2291,11 @@
   "TM58 Sky Drop": {
    "id": 345,
    "symbol": "TM58",
+   "classification": "useful"
+  },
+  "TM59 Brutal Swing": {
+   "id": 346,
+   "symbol": "TM59",
    "classification": "useful"
   },
   "TM60 Quash": {
@@ -1572,6 +2333,11 @@
    "symbol": "TM67",
    "classification": "useful"
   },
+  "TM68 Giga Impact": {
+   "id": 355,
+   "symbol": "TM68",
+   "classification": "useful"
+  },
   "TM69 Rock Polish": {
    "id": 356,
    "symbol": "TM69",
@@ -1582,9 +2348,29 @@
    "symbol": "TM702",
    "classification": "useful"
   },
+  "TM71 Stone Edge": {
+   "id": 358,
+   "symbol": "TM71",
+   "classification": "useful"
+  },
+  "TM72 Volt Switch": {
+   "id": 359,
+   "symbol": "TM72",
+   "classification": "useful"
+  },
+  "TM73 Thunder Wave": {
+   "id": 360,
+   "symbol": "TM73",
+   "classification": "useful"
+  },
   "TM74 Gyro Ball": {
    "id": 361,
    "symbol": "TM74",
+   "classification": "useful"
+  },
+  "TM75 Swords Dance": {
+   "id": 362,
+   "symbol": "TM75",
    "classification": "useful"
   },
   "TM76 Struggle Bug": {
@@ -1607,6 +2393,11 @@
    "symbol": "TM79",
    "classification": "useful"
   },
+  "TM81 X-Scissor": {
+   "id": 368,
+   "symbol": "TM81",
+   "classification": "useful"
+  },
   "TM82 Dragon Tail": {
    "id": 369,
    "symbol": "TM82",
@@ -1615,6 +2406,11 @@
   "TM83 Infestation": {
    "id": 370,
    "symbol": "TM83",
+   "classification": "useful"
+  },
+  "TM84 Poison Jab": {
+   "id": 371,
+   "symbol": "TM84",
    "classification": "useful"
   },
   "TM85 Dream Eater": {
@@ -1635,6 +2431,11 @@
   "TM89 U-turn": {
    "id": 376,
    "symbol": "TM89",
+   "classification": "useful"
+  },
+  "TM91 Flash Cannon": {
+   "id": 378,
+   "symbol": "TM91",
    "classification": "useful"
   },
   "TM92 Trick Room": {
@@ -1665,6 +2466,16 @@
   "TM97 Dark Pulse": {
    "id": 583,
    "symbol": "TM97",
+   "classification": "useful"
+  },
+  "TM98 Power-Up Punch": {
+   "id": 584,
+   "symbol": "TM98",
+   "classification": "useful"
+  },
+  "TM99 Dazzling Gleam": {
+   "id": 585,
+   "symbol": "TM99",
    "classification": "useful"
   },
   "TMX1 Cut": {
@@ -1707,6 +2518,17 @@
    "symbol": "TM70",
    "classification": "progression"
   },
+  "TMX9 Rock Climb": {
+   "id": 793,
+   "symbol": "HM09",
+   "classification": "progression"
+  },
+  "Tamato Berry x5": {
+   "id": 414,
+   "symbol": "TAMATOBERRY",
+   "classification": "filler",
+   "quantity": 5
+  },
   "Tech Glasses": {
    "id": 611,
    "symbol": "TECHGLASSES",
@@ -1743,9 +2565,19 @@
    "symbol": "TINYMUSHROOM",
    "classification": "filler"
   },
+  "Torrent Badge": {
+   "id": 10015,
+   "symbol": "BADGE15",
+   "classification": "progression"
+  },
   "Toxic Orb": {
    "id": 116,
    "symbol": "TOXICORB",
+   "classification": "useful"
+  },
+  "Toxic Plate": {
+   "id": 159,
+   "symbol": "TOXICPLATE",
    "classification": "useful"
   },
   "Twisted Spoon": {
@@ -1767,6 +2599,11 @@
    "id": 204,
    "symbol": "UPGRADE",
    "classification": "filler"
+  },
+  "Venusaurite": {
+   "id": 578,
+   "symbol": "VENUSAURITE",
+   "classification": "useful"
   },
   "Volt Badge": {
    "id": 10000,
@@ -1799,6 +2636,11 @@
    "symbol": "WATERSTONE",
    "classification": "filler"
   },
+  "Waterium-Z": {
+   "id": 752,
+   "symbol": "WATERIUMZ",
+   "classification": "useful"
+  },
   "Wave Incense": {
    "id": 132,
    "symbol": "WAVEINCENSE",
@@ -1809,9 +2651,24 @@
    "symbol": "WEAKNESSPOLICY",
    "classification": "useful"
   },
+  "White Flute": {
+   "id": 5,
+   "symbol": "WHITEFLUTE",
+   "classification": "filler"
+  },
   "Wide Lens": {
    "id": 107,
    "symbol": "WIDELENS",
+   "classification": "filler"
+  },
+  "Wise Glasses": {
+   "id": 104,
+   "symbol": "WISEGLASSES",
+   "classification": "filler"
+  },
+  "X Accuracy": {
+   "id": 485,
+   "symbol": "XACCURACY",
    "classification": "filler"
   },
   "X Attack": {
@@ -1839,10 +2696,20 @@
    "symbol": "XSPEED",
    "classification": "filler"
   },
+  "Yellow Flute": {
+   "id": 498,
+   "symbol": "YELLOWFLUTE",
+   "classification": "filler"
+  },
   "Yureyu Key": {
    "id": 536,
    "symbol": "YUREYUKEY",
    "classification": "progression"
+  },
+  "Zap Plate": {
+   "id": 155,
+   "symbol": "ZAPPLATE",
+   "classification": "useful"
   },
   "Zinc": {
    "id": 255,

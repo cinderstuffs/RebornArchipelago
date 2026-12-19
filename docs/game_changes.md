@@ -42,8 +42,34 @@ Some adjustments have been made to Terra's logic to avoid conflicts in Big Top. 
 
 This is likely to be improved as there can still be bugs here and there.
 
+## Celebi's time travel
+
+After defeating Ciel, you find out that, during your absence, Reborn City has been completely rebuilt and looks better than ever.
+
+That's great if you're a citizen of Reborn.
+
+But you're not. You're an AP player. And you needed that item in the ruined Reborn City you were planning to do later. But now, it's been lost.
+
+But thankfully, the time travel Pokémon has decided to make a stop by Reborn! And yes, that's the real one, not a clone made by Lin.
+
+After restoring Reborn City, Celebi is now available in Opal Ward, on the left side of the Grand Hall's building, playing among the flowers. When talking to it, it will offer you to take you back in time, when Reborn was a wreck.
+
+You're probably the only person in the Reborn region willing to accept such an offer, but in that case, that's exactly what you need.
+
+If you grow tired of ruins and want to go back to restored Reborn, Celebi stays where you met it for another time travel back to present. Leaving Reborn City also puts an end to Celebi's powers, and next time you go there, you will be back to the present time.
+
+## Zekrom/Reshiram route startup
+
+In vanilla, the game switches the route you're on based on the choices you've made regarding Taka in the Water Treatment Center and in Tourmaline Desert. The switch is made when you first enter Titania's castle.
+
+When playing with the `badge` option for your story gate, if you decide to skip Tourmaline Desert, the switch would never occur, even if you did everything to get the route you wanted. The game would thus force you to the default route, which is the Zekrom route.
+
+The mod changes this behavior to make the switch right after accepting or refusing to let Taka accompany you. If you want to skip Titania but still have the Reshiram route (or the Determination route), this allows you to go to Tourmaline Desert only to accept Taka's offer and immediately leave.
+
+If you start Amaria's underwater puzzle while on a Zekrom route, and go to Tourmaline Desert to start a Reshiram route, the switch will take place.
+
 ## Miscellaneous
 
-- Ability Capsules seller in 7th Street gives 3 random checks. They then sells regular Ability Capsule.
+- Ability Capsules sellers in 7th Street and Agate Circus give 3 random checks. They then sell regular Ability Capsule.
 
 - A trainer in 7th Street blocks a hidden item in the corner of the room he's in, if he doesn't walk to battle you or if you leave the room after battling him. To avoid missing a trivial check, he will move away from the corner after his battle to give free access to the item.

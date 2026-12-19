@@ -1,6 +1,6 @@
 {
  "meta": {
-  "scope": "Badges 1-13 (Volt, Canopy, Cocoon, Omen, Blight, Rime, Standard, Millennium, Eclipse, Strike, Cinder, Gravity, Suspension): story from the intro to Ciel",
+  "scope": "Badges 1-16 (Volt, Canopy, Cocoon, Omen, Blight, Rime, Standard, Millennium, Eclipse, Strike, Cinder, Gravity, Suspension, Amaranth, Alloy, Torrent): story from the intro to Amaria",
   "game_version": "19.5.43",
   "generated_by": "worlds/pokemon_reborn/tools: prep_data.sh, run_play.py, missables.py, deps.py --bag, build_checks.py, export_apworld.py",
   "location_id": "map * 100000 + event * 100 + event_index",
@@ -17,7 +17,13 @@
   170,
   179,
   207,
-  479
+  479,
+  652,
+  653,
+  679,
+  697,
+  743,
+  793
  ],
  "variables": [
   77,
@@ -26,7 +32,9 @@
   104,
   107,
   149,
+  155,
   193,
-  229
+  229,
+  329
  ]
 }

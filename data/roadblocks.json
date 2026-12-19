@@ -1,6 +1,6 @@
 {
  "meta": {
-  "scope": "Badges 1-13 (Volt, Canopy, Cocoon, Omen, Blight, Rime, Standard, Millennium, Eclipse, Strike, Cinder, Gravity, Suspension): story from the intro to Ciel",
+  "scope": "Badges 1-16 (Volt, Canopy, Cocoon, Omen, Blight, Rime, Standard, Millennium, Eclipse, Strike, Cinder, Gravity, Suspension, Amaranth, Alloy, Torrent): story from the intro to Amaria",
   "game_version": "19.5.43",
   "generated_by": "worlds/pokemon_reborn/tools: prep_data.sh, run_play.py, missables.py, deps.py --bag, build_checks.py, export_apworld.py",
   "location_id": "map * 100000 + event * 100 + event_index",
@@ -100,6 +100,18 @@
      },
      {
       "badges": 12
+     }
+    ]
+   }
+  },
+  "Rock Climb": {
+   "rule": {
+    "all": [
+     {
+      "item": "TMX9 Rock Climb"
+     },
+     {
+      "badges": 16
      }
     ]
    }
@@ -471,6 +483,131 @@
     "item": "Beryl Grid Key"
    },
    "roadblock": "Beryl Water Grid door of the Jasper Water Grid (475 ev21 page 4, S547 Beryl Locked set by Tania 475 ev37): without the Beryl Grid Key the E15 Story stops at 21"
+  },
+  {
+   "name": "E16",
+   "entrance_from": "E15b",
+   "rule": {
+    "all": [
+     {
+      "option": "story_gates",
+      "cases": {
+       "leader": {
+        "event": "Defeat Ciel"
+       },
+       "badge": {
+        "item": "Suspension Badge"
+       },
+       "both": {
+        "all": [
+         {
+          "event": "Defeat Ciel"
+         },
+         {
+          "item": "Suspension Badge"
+         }
+        ]
+       }
+      }
+     },
+     {
+      "option": "story_gates",
+      "cases": {
+       "leader": {
+        "event": "Defeat Samson"
+       },
+       "badge": {
+        "item": "Strike Badge"
+       },
+       "both": {
+        "all": [
+         {
+          "event": "Defeat Samson"
+         },
+         {
+          "item": "Strike Badge"
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "E17a",
+   "entrance_from": "E16",
+   "rule": {
+    "option": "story_gates",
+    "cases": {
+     "leader": {
+      "event": "Defeat Adrienn"
+     },
+     "badge": {
+      "item": "Amaranth Badge"
+     },
+     "both": {
+      "all": [
+       {
+        "event": "Defeat Adrienn"
+       },
+       {
+        "item": "Amaranth Badge"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "E17b",
+   "entrance_from": "E16",
+   "rule": {
+    "option": "story_gates",
+    "cases": {
+     "leader": {
+      "event": "Defeat Titania"
+     },
+     "badge": {
+      "item": "Alloy Badge"
+     },
+     "both": {
+      "all": [
+       {
+        "event": "Defeat Titania"
+       },
+       {
+        "item": "Alloy Badge"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "E18",
+   "entrance_from": "E16",
+   "rule": {
+    "option": "story_gates",
+    "cases": {
+     "leader": {
+      "event": "Defeat Amaria"
+     },
+     "badge": {
+      "item": "Torrent Badge"
+     },
+     "both": {
+      "all": [
+       {
+        "event": "Defeat Amaria"
+       },
+       {
+        "item": "Torrent Badge"
+       }
+      ]
+     }
+    }
+   }
   }
  ],
  "events": [
@@ -649,11 +786,41 @@
     }
    },
    "note": "Big Top, map 356 ev43 page 2."
+  },
+  {
+   "name": "Defeat Adrienn",
+   "region": "E16",
+   "vanilla_reward": "Amaranth Badge",
+   "game_flags": [
+    "S651 16th Badge",
+    "badge 13"
+   ],
+   "note": "Coral Gym, map 613 ev7."
+  },
+  {
+   "name": "Defeat Titania",
+   "region": "E17a",
+   "vanilla_reward": "Alloy Badge",
+   "game_flags": [
+    "S656 17th Badge",
+    "badge 14"
+   ],
+   "note": "Castle at Wit's End, Never After map 702 ev5 (page 0 / 1: dragon route)."
+  },
+  {
+   "name": "Defeat Amaria",
+   "region": "E17b",
+   "vanilla_reward": "Torrent Badge",
+   "game_flags": [
+    "S657 18th Badge",
+    "badge 15"
+   ],
+   "note": "Fiore Gym, Fiore Arena map 679 ev1 (page 8 / 9: dragon route)."
   }
  ],
  "goal": {
   "defeat_luna": "Defeat Luna",
-  "defeat_ciel": "Defeat Ciel"
+  "defeat_amaria": "Defeat Amaria"
  },
  "stages": [
   {
@@ -745,6 +912,26 @@
    "id": "E15",
    "label": "Episode 15 with Waterfall until Ciel (Suspension Badge)",
    "last_wave": 201
+  },
+  {
+   "id": "E16",
+   "label": "Episode 16 until Adrienn",
+   "last_wave": 215
+  },
+  {
+   "id": "E17a",
+   "label": "Episode 17 until Titania",
+   "last_wave": 224
+  },
+  {
+   "id": "E17b",
+   "label": "Episode 17 until Amaria",
+   "last_wave": 226
+  },
+  {
+   "id": "E18",
+   "label": "Episode 18 until Hardy",
+   "last_wave": 240
   }
  ],
  "item_deps": {
@@ -754,10 +941,25 @@
     "115:98:0:27"
    ]
   },
+  "DJ Arc Autograph": {
+   "symbol": "ARCAUTOGRAPH",
+   "checks": [
+    "23:16:5:14",
+    "242:58:3:7",
+    "826:8:4:8"
+   ]
+  },
   "Archive Key": {
    "symbol": "ARCHIVEKEY",
    "checks": [
     "191:16:0:0"
+   ]
+  },
+  "Balm Mushroom": {
+   "symbol": "BALMMUSHROOM",
+   "checks": [
+    "517:5:2:6",
+    "517:5:2:9"
    ]
   },
   "Bike Voucher": {
@@ -770,6 +972,14 @@
    "symbol": "BLUESHARD",
    "checks": [
     "324:26:3:71"
+   ]
+  },
+  "Coral Key": {
+   "symbol": "CORALKEY",
+   "checks": [
+    "610:2:0:0",
+    "610:3:0:0",
+    "610:7:0:71"
    ]
   },
   "Progressive Crystal Key 1": {
@@ -881,6 +1091,26 @@
     "350:2:0:42"
    ]
   },
+  "Damp Mulch": {
+   "symbol": "DAMPMULCH",
+   "checks": [
+    "530:77:1:52",
+    "530:77:1:61",
+    "530:89:3:5"
+   ]
+  },
+  "Devon Scope Model": {
+   "symbol": "DEVONSCOPEM",
+   "checks": [
+    "111:3:2:27"
+   ]
+  },
+  "Diamond Ring": {
+   "symbol": "DIAMONDRING",
+   "checks": [
+    "537:7:0:40"
+   ]
+  },
   "'Rare Candy'": {
    "symbol": "DRARECANDY",
    "checks": [
@@ -904,10 +1134,110 @@
     "96:6:0:0"
    ]
   },
+  "F10 Key": {
+   "symbol": "F10KEY",
+   "checks": [
+    "579:17:0:0"
+   ]
+  },
+  "F14 Key": {
+   "symbol": "F14KEY",
+   "checks": [
+    "579:12:0:0",
+    "579:22:0:0"
+   ]
+  },
+  "F1 Key": {
+   "symbol": "F1KEY",
+   "checks": [
+    "579:35:0:0"
+   ]
+  },
+  "F34 Key": {
+   "symbol": "F34KEY",
+   "checks": [
+    "578:10:0:0",
+    "578:4:0:0",
+    "578:7:0:0"
+   ]
+  },
+  "Gooey Mulch": {
+   "symbol": "GOOEYMULCH",
+   "checks": [
+    "530:77:1:52",
+    "530:77:1:61",
+    "530:89:3:5"
+   ]
+  },
+  "Growth Mulch": {
+   "symbol": "GROWTHMULCH",
+   "checks": [
+    "530:77:1:52",
+    "530:77:1:61",
+    "530:89:3:5"
+   ]
+  },
+  "GUM Key": {
+   "symbol": "GUMKEY",
+   "checks": [
+    "606:34:0:0",
+    "606:35:0:0",
+    "606:36:0:0",
+    "606:37:0:0"
+   ]
+  },
+  "Headphones": {
+   "symbol": "HEADPHONES",
+   "checks": [
+    "826:8:4:8"
+   ]
+  },
   "ID Tag": {
    "symbol": "IDTAG",
    "checks": [
     "69:1:0:26"
+   ]
+  },
+  "K22 Key": {
+   "symbol": "K22KEY",
+   "checks": [
+    "577:16:0:0",
+    "577:17:0:0",
+    "577:9:0:0"
+   ]
+  },
+  "K2 Key": {
+   "symbol": "K2KEY",
+   "checks": [
+    "575:4:0:0"
+   ]
+  },
+  "K33 Key": {
+   "symbol": "K33KEY",
+   "checks": [
+    "577:15:0:0",
+    "577:26:0:0",
+    "577:27:0:0"
+   ]
+  },
+  "K5 Key": {
+   "symbol": "K5KEY",
+   "checks": [
+    "575:5:0:0"
+   ]
+  },
+  "Classified Information": {
+   "symbol": "KINSOKUJIKOU",
+   "checks": [
+    "65:6:0:96",
+    "65:7:0:0"
+   ]
+  },
+  "McKrezzy Autograph": {
+   "symbol": "MCKREZZYAUTOGRAPH",
+   "checks": [
+    "23:16:5:14",
+    "826:8:4:8"
    ]
   },
   "Mining Kit": {
@@ -919,10 +1249,47 @@
     "381:5:0:0"
    ]
   },
+  "Pink Pearl": {
+   "symbol": "PINKPEARL",
+   "checks": [
+    "534:13:0:0",
+    "534:14:0:30",
+    "555:6:0:29"
+   ]
+  },
   "Purple Shard": {
    "symbol": "PURPLESHARD",
    "checks": [
     "324:26:3:71"
+   ]
+  },
+  "'R' Key": {
+   "symbol": "RKEY",
+   "checks": [
+    "332:11:0:0",
+    "332:27:0:0"
+   ]
+  },
+  "S12 Key": {
+   "symbol": "S12KEY",
+   "checks": [
+    "579:14:0:0",
+    "579:23:0:0",
+    "579:28:0:0"
+   ]
+  },
+  "S4 Key": {
+   "symbol": "S4KEY",
+   "checks": [
+    "579:18:0:0",
+    "579:26:0:0"
+   ]
+  },
+  "S9 Key": {
+   "symbol": "S9KEY",
+   "checks": [
+    "579:16:0:0",
+    "579:31:0:0"
    ]
   },
   "Silver Card": {
@@ -938,20 +1305,41 @@
     "381:1:0:0"
    ]
   },
+  "Slowpoke Tail": {
+   "symbol": "SLOWPOKETAIL",
+   "checks": [
+    "517:5:2:6",
+    "517:5:2:9"
+   ]
+  },
+  "Stable Mulch": {
+   "symbol": "STABLEMULCH",
+   "checks": [
+    "530:77:1:52",
+    "530:77:1:61",
+    "530:89:3:5"
+   ]
+  },
   "Warehouse Key": {
    "symbol": "WAREHOUSEKEY",
    "checks": [
     "11:13:2:40",
     "11:27:1:15",
     "248:20:0:0",
-    "324:26:3:71"
+    "324:26:3:71",
+    "764:129:1:609",
+    "764:129:1:623",
+    "764:129:1:637",
+    "764:129:1:651",
+    "764:129:1:665"
    ]
   },
   "Yureyu Key": {
    "symbol": "YUREYUKEY",
    "checks": [
     "281:13:0:0",
-    "281:35:0:0"
+    "281:35:0:0",
+    "560:1:1:12"
    ]
   }
  },
@@ -972,6 +1360,11 @@
   "Blue Moon Ice Cream": "vending machines of Spinel Town (map 242 ev13, E8) and the Sweet Kiss Candy Shop (map 256 ev3)",
   "Oran Berry": "Department Store 2F, map 114 ev2",
   "Rare Candy": "Pickup (PickupRare, Pokémon level 21-60)",
-  "Blast Powder": "7th Street mart, map 324 ev32 (with a gang, E11) ; Beryl Library 548 ev11 ; Medicine Market 611 ev2"
+  "Blast Powder": "7th Street mart, map 324 ev32 (with a gang, E11) ; Beryl Library 548 ev11 ; Medicine Market 611 ev2",
+  "Honey": "Honey Gather (Combee, Teddiursa, Cutiefly)",
+  "Custap Berry": "berry tree of South Aventurine Woods, map 282 ev119",
+  "Energy Root": "Medicine Market, map 611 ev2",
+  "Moomoo Milk": "Route 1 Miltanks (map 290 ev99-103): one for each Oran Berry, without limit",
+  "Sweet Heart": "Sweet Kiss Candy Shop, map 256 ev5 page 1 (S479 City Restore)"
  }
 }

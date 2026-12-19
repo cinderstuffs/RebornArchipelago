@@ -20,6 +20,8 @@ class PokemonGlobalMetadata # saved with the game
   attr_accessor :ap_magician_met
   attr_accessor :ap_masks_done     # STORY_MASKS keys lifted
   attr_accessor :ap_titania_story  # Titania's own V184 E13 Story (TITANIA_EVENTS)
+  attr_accessor :ap_celebi_met
+  attr_accessor :ap_past           # true in the Reborn City of the past (CELEBI)
 end
 
 module RebornAP
@@ -30,7 +32,7 @@ module RebornAP
   LOG_FILE = "RebornAP.log"
   BADGE_NAMES = ["Volt Badge", "Canopy Badge", "Cocoon Badge", "Omen Badge", "Blight Badge", "Rime Badge",
                  "Standard Badge", "Millennium Badge", "Eclipse Badge", "Strike Badge", "Cinder Badge", "Gravity Badge",
-                 "Suspension Badge"]
+                 "Suspension Badge", "Amaranth Badge", "Alloy Badge", "Torrent Badge"]
   # Leaders for story_gates badge / both, by badge index:
   # - event: [map, event] of the fight; switch: the story switch it sets after the fight
   # - point: when the gym opens in the story
@@ -41,7 +43,7 @@ module RebornAP
   # - gym, when the gym has its own story steps (gym_view): [maps or [map, event], default value, value from which the
   #   steps go on after the win, optional [[:switch / :var, id]...] that read unset there]
   # - notice: message shown when the badge arrives once the point is reached
-  # - shared: the event's other pages are another fight's (leader_at, leader_pages)
+  # - shared: the event's other pages are another fight's or story steps (leader_at, leader_pages)
   Leader = Struct.new(:event, :switch, :point, :after, :door, :fight, :win, :triggers, :gym, :notice, :shared) do
     def story_var = after.find { |kind, _, _| kind == :var }
   end
@@ -50,6 +52,11 @@ module RebornAP
   SAMSON = 9
   FIORE_MANSION = 362
   TERRA = 11
+  CIEL = 12
+  ADRIENN = 13
+  AMARIA = 15
+  # V339 E16 Story from Adrienn's call in North Obsidia Ward (527 ev75), once Devon Corp is done
+  DEVON_DONE = 45
   LEADERS = {
     # Julia: S62 First Badge, S61 Gym Open
     0 => Leader.new([351, 1], 62, -> { $game_switches[61] }, [[:switch, 62, true]], nil, [0], 1, []),
@@ -91,10 +98,26 @@ module RebornAP
                     [0], 1, [], [[[356, 42], [356, 43], [356, 50], [357, 16]], 10, 13,
                                  [[:var, 184], [:switch, 499], [:var, 193]]],
                     nil, true),
+    # Ciel: ciel_gate
+    # Adrienn (Coral Gym): S651 16th Badge, V339 E16 Story (46: ready to fight, 48: tickets at Grandview Station, 591
+    # ev6). Gym: the gym and the volunteers of Adrienn's errand, who count on the same variable (50 to 65)
+    13 => Leader.new([613, 7], 651, -> { $game_variables[339] >= DEVON_DONE }, [[:switch, 651, true], [:var, 339, 48]],
+                     nil, [0], 1, [],
+                     [[613, [53, 10], [117, 62], [520, 88], [524, 80], [527, 76], [528, 33], [530, 94], [531, 3], [535, 4],
+                       [543, 42], [548, 17], [551, 18], [559, 16], [570, 2], [594, 5]], 45, 48]),
+    # Titania (Never After; page 1: with Taka): S656 17th Badge, S786 he's dead jim (7th Street), S2020 Arc is 2 busy 2
+    # mega (Nightclub), V381 E17 Story (14: Fiore Arena). Gym: 1R253 / 2R400 Scrap and the Castle at Wit's End
+    14 => Leader.new([702, 5], 656, -> { $game_variables[339] >= DEVON_DONE },
+                     [[:switch, 656, true], [:switch, 786, false], [:switch, 2020, false], [:var, 381, 14]], nil,
+                     [0, 1], 2, [], [[698, 699, 700, 701, 702, [663, 173], [666, 16], [666, 21]], 0, 14]),
+    # Amaria (Fiore Arena; pages 0-7 and the maze follow V381 E17 Story, page 9: with Taka): S657 18th Badge. V381 stays
+    # where it is: nothing after her reads it
+    15 => Leader.new([679, 1], 657, -> { $game_variables[339] >= DEVON_DONE }, [[:switch, 657, true]], nil, [8, 9], 10,
+                     [], nil, nil, true),
   }
   # [map, event] => badge index: reads the leader's switch as off while its fight is kept (Yureyu Power Plant's lights,
-  # Factory field)
-  FIGHT_VIEW = { [197, 4] => 3, [198, 3] => 3, [198, 16] => 3 }
+  # Factory field; Victoria's advice on Amaria at the entrance of Fiore Gym)
+  FIGHT_VIEW = { [197, 4] => 3, [198, 3] => 3, [198, 16] => 3, [678, 3] => AMARIA }
   # Vanhanen Castle: its doors fade in to CASTLE_DARK once S283 is on. CASTLE_REOPENED: V159 E11 Story
   CASTLE_MAPS = [292, 293, 313, 314, 315, 316, 317, 318]
   CASTLE_DARK = [-187, -187, -119, 187]
@@ -122,6 +145,9 @@ module RebornAP
             done: -> { masks_done.include?(:calcenon) && $game_self_switches[[417, 15, "A"]] } },
     # Calcenon Checkpoint attendant (418 ev8), who repairs the Route 3 stairway (S486 Checkpoint) once S499 is on
     stairway: { events: [[418, 8]], values: [[:switch, 499, true]] },
+    # Grand Hall city projects (38 ev37): one more offered after each of S656 17th Badge (page 3) and S657 18th Badge
+    # (page 5). All three from Adrienn's S651 (page 1), so that the checks behind them do not depend on the order
+    projects: { events: [[38, 37]], values: [[:switch, 656, true], [:switch, 657, true]] },
     # Agate Circus Cotton Candy seller (355 ev29): the free one (a check) on S2151, set by the Ringmaster's first talk
     # (355 ev76 page 0, gone from V173 E12 Story 5), which the story does not need: always free (user's choice)
     cotton_candy: { events: [[355, 29]], values: [[:switch, 2151, true]] },
@@ -276,6 +302,19 @@ module RebornAP
   CENTER_CLEAR = 10
   # S479 City Restore; restored map => [pre-restore map, x, y]
   CITY_RESTORE = 479
+  # Ciel's gate (ciel_gate). In the game, Ace's scene on the way out of the Big Top (765 ev99, once S581 15th badge is on)
+  # restores the city: S479, V332 Get ya Kecle on = 1, Fly points. S579 Fiore Fissure: end of the Fiore Mansion fight
+  ACE_SCENE = [765, 99].freeze
+  CIEL_SWITCH = 581
+  FIORE_FISSURE = 579
+  KECLEON_QUEST = 332
+  RESTORED_FLY = [519, 520, 521, 523, 524, 525, 526, 530, 564].freeze
+  RESTORE_NOTICE = "Word is that Reborn City has been completely rebuilt and restored."
+  # V362 Taka = 2: Taka comes along (Tourmaline Desert 694 ev1). S878 Lin Knight Taka: the Reshiram route, set by the
+  # Castle at Wit's End (698 ev23) in the game
+  TAKA = 362
+  TAKA_COMES = 2
+  TAKA_ROUTE = 878
   PRE_RESTORE_FLY = {
     519 => [29, 35, 46],  # Opal Ward
     530 => [37, 35, 34],  # Lower Peridot Ward
@@ -302,6 +341,26 @@ module RebornAP
     partner: "Alakazam can only send one person at a time. Come back alone!",
     pokemon: "ALAKAZAM: Kazaaam!",
   }
+  # Outside the Grand Hall: the trip to Reborn City as it was before S479 City Restore, and back. present / past: the
+  # Opal Ward he stands in; landing: the tile in front of him, the same on both
+  CELEBI = { present: 519, past: 29, x: 30, y: 46, direction: 2, sprite: "pkmn_celebi", name: "AP Celebi",
+             step_anime: true, cry: "251Cry", landing: [30, 47, 8] }
+  CELEBI_TEXTS = {
+    first: ["Oh! It's Celebi!",
+            "It's playing among the flowers, minding its own business. No one else seems to have noticed it.",
+            "When it sees you, it gives you a smile.",
+            "It seems to be offering to take you somewhere."],
+    again: "Celebi is floating here, humming softly...",
+    ask_past: "Travel back to the Reborn City of the past?",
+    waiting: "Celebi is waiting for you.",
+    ask_present: "Return to the present?",
+  }
+  # The maps of the past, by map tree (MapInfos): leaving them brings the present back. Reborn City (28, interiors
+  # included) without the Water Treatment Center and its Water Grids (467) and the restored Railnet (633); Yureyu Power
+  # Plant (146); Apophyll (15) without the restored one (561); Citae Astrae (305). PAST_MAPS: the old Grand Gate
+  PAST_TREES = [28, 146, 15, 305].freeze
+  PRESENT_TREES = [467, 633, 561].freeze
+  PAST_MAPS = [295, 296, 302, 312].freeze
 
   @socket = nil
   @buffer = String.new
@@ -328,12 +387,14 @@ module RebornAP
 
   # Called every frame on the overworld.
   def self.update
+    leave_past($game_map.map_id) # on foot, through a map connection
     pump
     send_map if @socket
     send_story if @socket
     resync if @resync_needed
     give_pending_items
     open_story_gates
+    ciel_gate
     railnet_trip
     railnet_notice
     meet_cain
@@ -784,10 +845,12 @@ module RebornAP
   # Pages an event picks from instead of its own (nil: its own)
   def self.leader_pages(map_id, event)
     return [] if [map_id, event.id] == AVALUGG && real_switch(AVALUGG_CLEAR)
+    return [] if celebi_hidden?(map_id, event)
 
     pages = event.pages
     n = LEADER_EVENTS[[map_id, event.id]]
     return [unconditional_page(pages, LEADERS[n].win)] if waiting_for_badge?(n)
+    return nil if n == ADRIENN # gym_view picks the fight page; no fight during the errand, whose gifts end with it
     return kept_pages(LEADERS[n], pages) if keep_fight_page?(n)
     return pages[0, 1] if keep_fight_page?(LEADER_TRIGGERS[[map_id, event.id]])
 
@@ -848,6 +911,39 @@ module RebornAP
     end
     log(held ? "story of leader #{n} released by the #{BADGE_NAMES[n]}" :
                "story gate of leader #{n} opened by the #{BADGE_NAMES[n]}, the fight stays available")
+  end
+
+  # Ace's scene without the Suspension Badge: the city waits for it
+  def self.hold_city?(id, value)
+    return false unless id == CITY_RESTORE && value && held_gates? && $Trainer && !$Trainer.badges[CIEL]
+    return false unless pbMapInterpreterRunning? && event_of(pbMapInterpreter) == ACE_SCENE
+
+    $PokemonGlobal.ap_withheld = withheld_leaders | [CIEL]
+    log("City Restore held back until the #{BADGE_NAMES[CIEL]}")
+    true
+  end
+
+  # Ciel beaten: Ace's scene restores the city, S733 being off
+  def self.ciel_gate
+    return unless held_gates? && $Trainer && $Trainer.badges[CIEL] && can_give_items?
+    return if $game_switches[CITY_RESTORE] || $PokemonGlobal.ap_past
+
+    held = withheld_leaders.include?(CIEL)
+    return unless held || (badge_gates? && $game_switches[FIORE_FISSURE] && !$game_switches[CIEL_SWITCH])
+
+    $PokemonGlobal.ap_withheld = withheld_leaders - [CIEL]
+    RESTORED_FLY.each { |map_id| $PokemonGlobal.visitedMaps[map_id] = true }
+    $game_variables[KECLEON_QUEST] = 1 if $game_variables[KECLEON_QUEST] == 0
+    travel(past_map?($game_map.map_id)) # a player standing in the old city is in the past until they leave it
+    log("city restored by the #{BADGE_NAMES[CIEL]}")
+    Kernel.pbMessage(_INTL(RESTORE_NOTICE))
+  end
+
+  def self.variable_set(id, value)
+    return if id != TAKA || value != TAKA_COMES || $game_switches[TAKA_ROUTE]
+
+    log("Taka comes along: S#{TAKA_ROUTE}")
+    set_story([[:switch, TAKA_ROUTE, true]])
   end
 
   # [[:switch / :var, id, value]...]
@@ -942,7 +1038,8 @@ module RebornAP
     end
     return yield unless script.include?("pbReceiveItem")
 
-    late = $game_switches[LEADERS[n].switch] && !gym_steps?(n)
+    # Amaria's success also sets V381, which the gate leaves alone
+    late = $game_switches[LEADERS[n].switch] && !gym_steps?(n) && n != AMARIA
     result = yield
     late ? false : result
   end
@@ -1106,6 +1203,7 @@ module RebornAP
   def self.gym_steps?(n)
     return false if !n || !LEADERS[n].gym || !badge_gates?
     return false unless real_switch(LEADERS[n].switch)
+    return true if n == ADRIENN && !fight_won?(n) # the errand counts past the value set after the fight
 
     gym_story(n) < LEADERS[n].story_var[2]
   end
@@ -1221,6 +1319,7 @@ module RebornAP
   def self.map_loaded(map_id, map, &load)
     copy_event(map_id, map, &load) if COPIED_EVENTS.key?(map_id)
     add_magician(map_id, map) if map_id == MAGICIAN[:map]
+    add_celebi(map_id, map) if [CELEBI[:present], CELEBI[:past]].include?(map_id)
   end
 
   # --- copied events (COPIED_EVENTS) ---
@@ -1246,12 +1345,20 @@ module RebornAP
       event.pages.each { |page| page.graphic.direction = spot[:direction] } if spot[:direction]
     end
     ids = [[MAGICIAN, "RebornAP.magician"], [MAGICIAN_POKEMON, "RebornAP.magician_pokemon"]].map do |spec, script|
-      add_magician_event(map, spec, script)
+      add_event(map, spec, script).tap { |event| event.pages << magician_gone_page }.id
     end
     log("magician added to map #{map_id} (events #{ids.join(', ')})")
   end
 
-  def self.add_magician_event(map, spec, script)
+  def self.magician_gone_page
+    RPG::Event::Page.new.tap do |gone|
+      gone.condition.variable_valid = true
+      gone.condition.variable_id, gone.condition.variable_value = MAGICIAN[:gone]
+    end
+  end
+
+  # An event of one page that runs `script` when talked to
+  def self.add_event(map, spec, script)
     event = RPG::Event.new(spec[:x], spec[:y])
     event.id = map.events.keys.max + 1
     event.name = spec[:name]
@@ -1260,12 +1367,7 @@ module RebornAP
     shown.graphic.direction = spec[:direction]
     shown.step_anime = spec.fetch(:step_anime, false)
     shown.list = [RPG::EventCommand.new(355, 0, [script]), RPG::EventCommand.new]
-    gone = RPG::Event::Page.new
-    gone.condition.variable_valid = true
-    gone.condition.variable_id, gone.condition.variable_value = MAGICIAN[:gone]
-    event.pages << gone
     map.events[event.id] = event
-    event.id
   end
 
   def self.magician_pokemon
@@ -1316,6 +1418,63 @@ module RebornAP
     return spot if spot.empty? || $game_switches[CITY_RESTORE]
 
     PRE_RESTORE_FLY.fetch(spot[0], spot)
+  end
+
+  # --- Celebi and the Reborn City of the past (CELEBI) ---
+
+  def self.add_celebi(map_id, map)
+    return if map.events.values.any? { |e| e.name == CELEBI[:name] }
+
+    log("Celebi added to map #{map_id} (event #{add_event(map, CELEBI, 'RebornAP.celebi').id})")
+  end
+
+  # The old Opal Ward has him only once the player travelled
+  def self.celebi_hidden?(map_id, event)
+    map_id == CELEBI[:past] && event.name == CELEBI[:name] && !$PokemonGlobal&.ap_past
+  end
+
+  def self.celebi
+    texts = CELEBI_TEXTS
+    past = $PokemonGlobal.ap_past
+    pbSEPlay(CELEBI[:cry])
+    lines = past ? [texts[:waiting]] : [texts[:again]]
+    lines = texts[:first] if !past && !$PokemonGlobal.ap_celebi_met
+    lines.each { |text| Kernel.pbMessage(_INTL(text)) }
+    $PokemonGlobal.ap_celebi_met = true
+    return unless Kernel.pbConfirmMessage(_INTL(past ? texts[:ask_present] : texts[:ask_past]))
+
+    transfer_player(past ? CELEBI[:present] : CELEBI[:past], *CELEBI[:landing]) { travel(!past) }
+    pbEraseEscapePoint
+  end
+
+  # S479 City Restore is the whole difference between the two: events, doors and Fly points read it
+  def self.travel(to_past)
+    $PokemonGlobal.ap_past = to_past
+    set_story([[:switch, CITY_RESTORE, !to_past]])
+    log(to_past ? "to the Reborn City of the past" : "back to the present")
+  end
+
+  # Called before a transfer (the new map's events must read the present) and on each frame
+  def self.leave_past(map_id)
+    travel(false) if $PokemonGlobal&.ap_past && !past_map?(map_id)
+  end
+
+  def self.past_map?(map_id)
+    @past_maps ||= {}
+    @past_maps.fetch(map_id) do
+      trees = map_trees(map_id)
+      @past_maps[map_id] = PAST_MAPS.include?(map_id) || ((trees & PAST_TREES).any? && (trees & PRESENT_TREES).empty?)
+    end
+  end
+
+  # the map and its parents
+  def self.map_trees(map_id)
+    trees = []
+    while map_id && map_id != 0 && !trees.include?(map_id)
+      trees << map_id
+      map_id = $cache.mapinfos[map_id]&.parent_id
+    end
+    trees
   end
 
   # --- items ---
@@ -1499,6 +1658,15 @@ class Interpreter
     RebornAP.gym_view(@map_id, @event_id) { __ap_command_111 }
   end
 
+  alias_method :__ap_command_122, :command_122 unless method_defined?(:__ap_command_122)
+
+  # Control Variables: += reads the gym's own story (volunteers of Adrienn's errand, Tower Corybantia 699)
+  def command_122
+    return __ap_command_122 unless RebornAP.gym_active?(RebornAP.gym_of(@map_id, @event_id))
+
+    RebornAP.gym_view(@map_id, @event_id) { __ap_command_122 }
+  end
+
   alias_method :__ap_command_end, :command_end unless method_defined?(:__ap_command_end)
 
   # End Event. RebornAP.samson_challenge: the interpreter goes on with its commands, as their event; the talk's event
@@ -1529,7 +1697,7 @@ class Game_Switches
 
   def []=(switch_id, value)
     id = switch_id.is_a?(Symbol) ? Switches[switch_id] : switch_id
-    return if RebornAP.withhold?(:switch, id, value)
+    return if RebornAP.withhold?(:switch, id, value) || RebornAP.hold_city?(id, value)
 
     __ap_set_switch(switch_id, value)
   end
@@ -1549,6 +1717,7 @@ class Game_Variables
     return if RebornAP.withhold?(:var, id, value) || RebornAP.gym_write?(id, value)
 
     __ap_set_variable(variable_id, RebornAP.titania_write(id, value))
+    RebornAP.variable_set(id, value)
   end
 end
 
@@ -1581,6 +1750,16 @@ class Cache_Game
     map = __ap_map_load(mapid)
     RebornAP.map_loaded(mapid, map) { |id| __ap_map_load(id) }
     map
+  end
+end
+
+class Scene_Map
+  alias_method :__ap_transfer_player, :transfer_player unless method_defined?(:__ap_transfer_player)
+
+  # doors, Fly, blackouts...
+  def transfer_player(*args)
+    RebornAP.leave_past($game_temp.player_new_map_id)
+    __ap_transfer_player(*args)
   end
 end
 

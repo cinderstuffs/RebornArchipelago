@@ -11,12 +11,12 @@ class Goal(Choice):
     Note that there's no way for the game to tell AP you've reached your goal yet.
 
     defeat_luna: Luna, 9th badge (Eclipse Badge).
-    defeat_ciel: Ciel, 13th badge (Suspension Badge).
+    defeat_amaria: Amaria, 16th badge (Torrent Badge).
     """
 
     display_name = "Goal"
     option_defeat_luna = 0
-    option_defeat_ciel = 1
+    option_defeat_amaria = 1
     default = 0
 
 

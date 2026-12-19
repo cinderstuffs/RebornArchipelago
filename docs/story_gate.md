@@ -43,6 +43,10 @@ Most gym leaders belong to this category, and to avoid making the rule inefficie
 | Samson | After defeating Alistasia in Big Top | After receiving the Battle Pass from Titania in Fiore Mansion |
 | Charlotte | After talking to her in Calcenon City's east gate | Nothing |
 | Terra | After defeating Blake in Ametrine City and getting inside Glitch World | Nothing |
+| Ciel | After talking to her in Big Top, following Team Meteor's assault on Fiore Mansion | After defeating Team Meteor in Fiore Mansion; you no longer need to talk to her. A message will warn you that Reborn City has been restored |
+| Adrienn | After completing Devon Corp | Nothing |
+| Titania | After The Belly of the Beast events | After completing Devon Corp; additionnaly, [the Zekrom/Reshiram routes startup are handled differently](game_changes.md#zekromreshiram-route-startup) |
+| Amaria | After finding her 3 times underwater in her gym | After completing Devon Corp | 
 
 ## Do gym leaders disappear?
 
