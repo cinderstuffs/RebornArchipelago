@@ -1479,8 +1479,16 @@ module RebornAP
 
   # --- items ---
 
+  def self.map_loading
+    previous = @map_loading
+    @map_loading = true
+    yield
+  ensure
+    @map_loading = previous
+  end
+
   def self.can_give_items?
-    !(pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.menu_calling ||
+    !(@map_loading || pbMapInterpreterRunning? || $game_temp.message_window_showing || $game_temp.menu_calling ||
       $game_player.moving? || $game_switches[:In_Battle])
   end
 
@@ -1760,6 +1768,12 @@ class Scene_Map
   def transfer_player(*args)
     RebornAP.leave_past($game_temp.player_new_map_id)
     __ap_transfer_player(*args)
+  end
+
+  alias_method :__ap_createSpritesets, :createSpritesets unless method_defined?(:__ap_createSpritesets)
+
+  def createSpritesets
+    RebornAP.map_loading { __ap_createSpritesets }
   end
 end
 
