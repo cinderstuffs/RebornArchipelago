@@ -1,4 +1,4 @@
-This list will be updated on every new release. If you found a bug that isn't listed here, please send me a message.
+This list will be updated with each new release. If you found a bug that isn't listed here, please send me a message.
 
 ## High priority
 
@@ -8,6 +8,8 @@ This list will be updated on every new release. If you found a bug that isn't li
 
 - The game is still linear and follows the vanilla storyline; there's no full open world feature yet. Read [the story gate guide](story_gate.md) for more information.
 
+- Logic currently includes some checks that are tedious and/or require grinding. It is planned to add an option to put filler items only upon generation behind those checks.
+
 ## Mid priority
 
 - In Obsidia Ward, when Obsidia Park is taken by Team Meteor, Florinia requests you to go get TMX Cut at Coral Ward, even if you own it. In the future, she will move and give you access to the park. Coral Ward Amaria's check (which is TMX Cut's location) should still be available.
@@ -15,6 +17,10 @@ This list will be updated on every new release. If you found a bug that isn't li
 - Lapis Ward's orphanage is permanently locked after rescuing the kids, locking away all checks here. It should stay open.
 
 - PopTracker isn't always accurate when it comes to missed checks. It's because most checks' availability rely on story flags, instead of items, which is harder to track.
+
+- PopTracker only shows maps with at least one check on them, which can throw off in large areas and/or where it's easy to get lost, such as Celestinine/Ametrine Mountain and Fiore Gym's underwater maze.
+
+- Every time the players gets to Tourmaline Desert, the game randomly loads a random map out of 4 possibilities, causing some items to appear, and others to disappear. This is vanilla behavior. In AP, this can cause tedious situations when trying to collect a certain check.
 
 ## Low priority
 
