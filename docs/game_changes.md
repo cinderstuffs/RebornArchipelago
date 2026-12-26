@@ -106,4 +106,10 @@ While I can't guarantee all missable items will be successfully recovered, expec
 
 ## Miscellaneous
 
-- Ability Capsules sellers in 7th Street and Agate Circus give 3 random checks. They then sell regular Ability Capsule.
+- Ability Capsules sellers in 7th Street and Agate Circus give 3 random items. They then sell regular Ability Capsule.
+
+- Reaching Titania's castle on the Zekrom route, turning back, switching to the Reshiram route, and going back to Titania's would cause Taka to always follow you in the desert. Although this causes some funny situations (like having 2 Takas in a certain scene, or challenging Titania in a 2v1 with Taka) I was willing to keep, this also makes Fly and Surf impossible to use. Therefore, Taka is now forced to leave the party upon reaching Titania's castle, if he hasn't yet.
+
+- Job applications can only get claimed once, instead of unlimited times.
+
+- All 3 Grand Hall's donation projects are available as soon as Adrienn has been defeated, their badge claimed, or both.

@@ -47,6 +47,8 @@ module RebornAP
   # - shared: the event's other pages are another fight's or story steps (leader_at, leader_pages)
   Leader = Struct.new(:event, :switch, :point, :after, :door, :fight, :win, :triggers, :gym, :notice, :shared) do
     def story_var = after.find { |kind, _, _| kind == :var }
+
+    def after_value(kind, id) = after.find { |k, i, _| k == kind && i == id }&.last
   end
   HELD_GATES = ["badge", "both"].freeze # story_gates where a win without the badge is held back
   RADOMUS = 7
@@ -55,7 +57,10 @@ module RebornAP
   TERRA = 11
   CIEL = 12
   ADRIENN = 13
+  TITANIA = 14
   AMARIA = 15
+  # leaders whose event goes on talking after the badge line (@win_scene)
+  WIN_SCENES = [ADRIENN, TITANIA].freeze
   # V339 E16 Story from Adrienn's call in North Obsidia Ward (527 ev75), once Devon Corp is done
   DEVON_DONE = 45
   LEADERS = {
@@ -138,12 +143,17 @@ module RebornAP
     # Aya on Ametrine Mountain 2F (map 390 ev25 sets E13 Story 6): S483 Avalugg Clear sends these entrances to map 364
     aya: { events: [[358, 238], [361, 1], *(12..18).map { |e| [366, e] }, *(2..8).map { |e| [375, e] }],
            values: [[:switch, 483, false]], done: -> { real_var(184) >= 6 } },
-    # maps 413 Calcenon City, 418 Calcenon Checkpoint, 419 Calcenon Gym; S499 13th Badge (Charlotte)
-    calcenon: { events: [413, 418, 419], values: CALCENON_LATER, left: 419,
-                done: -> { real_switch(499) } },
+    # maps 413 Calcenon City, 418 Calcenon Checkpoint, 419 Calcenon Gym; S499 13th Badge (Charlotte). S656 17th Badge
+    # and S657 18th Badge: Saphira and Charlotte at the east exit (413 ev84-86)
+    calcenon: { events: [413, 418, 419], values: [*CALCENON_LATER, [:switch, 656, false], [:switch, 657, false]],
+                left: 419, done: -> { real_switch(499) } },
     # map 417 Anna's house; 417 ev15 self switch A: her HM06 Dive scene seen
     anna: { events: [417], values: CALCENON_LATER, left: 417,
             done: -> { masks_done.include?(:calcenon) && $game_self_switches[[417, 15, "A"]] } },
+    # S581 15th badge: last page of the people there after Charlotte (413 ev51, 63, 66, 82, 417 ev14, 16). S656 17th
+    # Badge, S657 18th Badge: 413 ev84-86, 417 ev23. After calcenon and anna, which read S581 off: the first value wins
+    calcenon_left: { events: [413, 417], values: [[:switch, 581, true]],
+                     done: -> { !real_switch(656) && !real_switch(657) } },
     # Calcenon Checkpoint attendant (418 ev8), who repairs the Route 3 stairway (S486 Checkpoint) once S499 is on
     stairway: { events: [[418, 8]], values: [[:switch, 499, true]] },
     # Grand Hall city projects (38 ev37): one more offered after each of S656 17th Badge (page 3) and S657 18th Badge
@@ -204,7 +214,7 @@ module RebornAP
     # Big Top backstage: Aya, Hardy and Cain (357 ev3, ev5, ev13, gone on E12 Story 14), who talk in Terra's scene after
     # Samson's win; E13 Story 6: Aya met on Ametrine Mountain 2F
     aya_joined: { events: [[357, 3], [357, 5], [357, 13]], values: [[:var, 173, 14]],
-                  done: -> { real_var(184) < 6 || real_var(173) >= 14 || (terra_scene? && !aya_following?) } },
+                  done: -> { real_var(184) < 6 || real_var(173) >= 14 || (terra_scene? && !following?("Aya")) } },
     # Big Top backstage: Samson, Ciel, the Ringmaster (Alistasia) (357 ev11, ev12, ev14: page 0 on V173 E12 Story 6,
     # Aya's awakening; page 1 without a sprite on 10, Titania's Battle Pass), from V184 E13 Story 5, S499 13th Badge or
     # V193 E14 Story 30 (end of Ametrine City, 439 ev157)
@@ -331,6 +341,11 @@ module RebornAP
   FLOOR_ITEMS = (6..9).map { |id| [614, id] }.freeze
   # Larvitar puzzles: map => switch once solved (S736 / S737 / S738 LarvitarPuzzle); the rocks are the events "Yum"
   LARVITAR_PUZZLES = { 620 => 736, 619 => 737, 621 => 738 }.freeze
+  # Job applications (Applications Applied quest): the game hands out another one at each talk. Once its check is sent,
+  # the stacks on the counters ("Take one?", command 5 of page 0) no longer answer, the people talk without giving
+  APPLICATION = /APP\z/
+  APPLICATION_STACKS = [[82, 1], [101, 7], [167, 3], [355, 64], [369, 8], [517, 14], [548, 10], [587, 7], [611, 4]]
+                       .to_h { |map_id, id| [[map_id, id], "#{map_id}:#{id}:0:5"] }.freeze
   # restored map => [pre-restore map, event, page]. The gang member of the restored city sets V155 Magikarp without the
   # Metronome (Lapis Ward on the Aqua side, North Obsidia Ward on the Magma side): same event, give cut out
   RESTORED_GIFTS = { 524 => [80, 165, 1], 527 => [79, 142, 2] }.freeze
@@ -354,6 +369,17 @@ module RebornAP
   TAKA = 362
   TAKA_COMES = 2
   TAKA_ROUTE = 878
+  # V362 10: Europa's scene (1R253 Scrapyard 693 ev17, autorun on S827 Stalka), Taka stays there; 13: asleep in his train
+  # (666 ev16). S829: he joins again in the desert (694 ev1 page 3). S840 Europa isn't here right now: V362 10 to 12
+  TAKA_STAYS = 10
+  TAKA_ASLEEP = 13
+  TAKA_FOLLOWS = 827
+  TAKA_WAITS = 829
+  EUROPA_AWAY = 840
+  TAKA_NAME = "Taka"
+  # Castle at Wit's End, Titania's books
+  WITS_END = (698..702).freeze
+  EUROPA_SCENE = [693, 17].freeze
   # 1R253 Scrapyard: trains of 663 and 692, each a one-way ride, used once. Items: event ids, taken = self switch A.
   # Pit of 663: entered only on the train of ev154, left by a ledge. V370: 0 train at the top, 1 at the bottom, set by the
   # ride and by the entrances from the desert (664 ev8-11) once V371 is 6. The train's top is beside the door from 691.
@@ -802,7 +828,14 @@ module RebornAP
 
   def self.give(item, &vanilla_give)
     key = give_key(item)
-    key ? collect(key) : vanilla(&vanilla_give)
+    return vanilla(&vanilla_give) unless key
+
+    application = item.to_s.match?(APPLICATION)
+    return true if application && collected?(key)
+
+    collect(key)
+    $game_map.need_refresh = true if application # APPLICATION_STACKS
+    true
   end
 
   def self.vanilla
@@ -881,7 +914,13 @@ module RebornAP
     interp = pbMapInterpreter
     pos = script_position(interp)
     n = leader_at(*event_of(interp), pos && pos[2])
-    return false if !n || $Trainer.badges[n] || !LEADERS[n].after.include?([kind, id, value])
+    return false if !n || !LEADERS[n].after.include?([kind, id, value])
+
+    if win_scene?(n)
+      @win_scene[:set] |= [[kind, id]]
+      $game_map.need_refresh = true
+    end
+    return false if $Trainer.badges[n]
 
     $PokemonGlobal.ap_withheld = withheld_leaders | [n]
     $game_map.need_refresh = true
@@ -916,9 +955,11 @@ module RebornAP
     return [] if [map_id, event.id] == AVALUGG && real_switch(AVALUGG_CLEAR)
     return [] if celebi_hidden?(map_id, event)
     return [] if larvitar_rock?(map_id, event) || fallen_item_taken?(map_id, event.id)
+    return silent_pages(map_id, event) if application_taken?(map_id, event.id)
 
     pages = event.pages
     n = LEADER_EVENTS[[map_id, event.id]]
+    return nil if win_view_of(n)
     return [unconditional_page(pages, LEADERS[n].win)] if waiting_for_badge?(n)
     return nil if n == ADRIENN # gym_view picks the fight page; no fight during the errand, whose gifts end with it
     return kept_pages(LEADERS[n], pages) if keep_fight_page?(n)
@@ -967,6 +1008,19 @@ module RebornAP
   def self.fallen_item_taken?(map_id, event_id)
     taken = FALLEN_FROM[[map_id, event_id]]
     taken && $game_self_switches[taken]
+  end
+
+  def self.application_taken?(map_id, event_id)
+    key = APPLICATION_STACKS[[map_id, event_id]]
+    key && $PokemonGlobal && ap_key?(key) && collected?(key)
+  end
+
+  # Same pages (look, conditions) without their commands: the event stays there and does not answer
+  def self.silent_pages(map_id, event)
+    @silent_pages ||= {}
+    @silent_pages[[map_id, event.id]] ||= deep_copy(event.pages).each do |page|
+      page.list = [RPG::EventCommand.new(0, 0, [])]
+    end
   end
 
   # the event picks the last page whose conditions hold
@@ -1049,10 +1103,32 @@ module RebornAP
   end
 
   def self.variable_set(id, value)
-    return if id != TAKA || value != TAKA_COMES || $game_switches[TAKA_ROUTE]
+    return if id != TAKA
 
-    log("Taka comes along: S#{TAKA_ROUTE}")
-    set_story([[:switch, TAKA_ROUTE, true]])
+    if value.to_i >= TAKA_STAYS
+      $game_switches[TAKA_WAITS] = false
+    elsif value == TAKA_COMES && !$game_switches[TAKA_ROUTE]
+      log("Taka comes along: S#{TAKA_ROUTE}")
+      set_story([[:switch, TAKA_ROUTE, true]])
+    end
+  end
+
+  # Whether the player has the follower added under that name (pbAddDependency2)
+  def self.following?(name) = ($PokemonGlobal.dependentEvents || []).any? { |e| e && e[8] == name }
+
+  # Before a transfer to WITS_END with Taka still along: he stays at the Scrapyard, with the values set in the game by
+  # Europa's scene and his train
+  def self.leave_taka(map_id)
+    return unless $PokemonGlobal && WITS_END.include?(map_id)
+    return unless $game_switches[TAKA_FOLLOWS] || following?(TAKA_NAME)
+
+    pbRemoveDependency2(TAKA_NAME)
+    pbDeregisterPartner
+    set_story([[:switch, TAKA_FOLLOWS, false], [:switch, TAKA_WAITS, false]])
+    if $game_variables[TAKA].to_i.between?(TAKA_COMES, TAKA_ASLEEP)
+      set_story([[:var, TAKA, TAKA_ASLEEP], [:switch, EUROPA_AWAY, false]])
+    end
+    log("Taka stays at the Scrapyard (V#{TAKA} = #{$game_variables[TAKA]})")
   end
 
   def self.items_left?(items) = items.any? { |map_id, id| !$game_self_switches[[map_id, id, "A"]] }
@@ -1075,6 +1151,14 @@ module RebornAP
 
     set_story(values)
     log("Scrapyard trains: #{values.map { |_, id, value| "V#{id} = #{value}" }.join(', ')}")
+  end
+
+  # The player's own moves in the scene (209 Set Move Route, -1 the player), written for an arrival by 663 ev173:
+  # skipped where the way is blocked
+  def self.free_europa_scene(map)
+    map.events[EUROPA_SCENE[1]].pages[0].list.each do |command|
+      command.parameters[1].skippable = true if command.code == 209 && command.parameters[0] == -1
+    end
   end
 
   # [[:switch / :var, id, value]...]
@@ -1161,6 +1245,7 @@ module RebornAP
   # A leader's fight page: fight, badge line, then the gift IF whose success sets the story
   def self.leader_script(n, script)
     if script.match?(BADGE_SCRIPT)
+      start_win_scene(n)
       gym_stories[n] ||= gym_story(n) if gym_steps?(n)
       $PokemonGlobal.ap_fights_won = fights_won | [n]
       $game_map.need_refresh = true
@@ -1175,6 +1260,34 @@ module RebornAP
     late ? false : result
   end
 
+  # --- WIN_SCENES: the gym's events (gym_of) read each `after` value once the leader's event has set it (withhold?),
+  # held back or not, and until then the value from before the fight.
+  # @win_scene: { leader:, story: the story_var before, set: [[kind, id]...] } ---
+
+  def self.start_win_scene(n)
+    return unless WIN_SCENES.include?(n) && held_gates?
+
+    @win_scene = { leader: n, story: gym_steps?(n) ? gym_story(n) : real_var(LEADERS[n].story_var[1]), set: [] }
+  end
+
+  def self.win_scene?(n)
+    return false if !@win_scene || @win_scene[:leader] != n || !pbMapInterpreterRunning?
+
+    event_of(pbMapInterpreter) == LEADERS[n].event
+  end
+
+  # n when its gym's events read the values of the win scene, nil if not
+  def self.win_view_of(n)
+    n if WIN_SCENES.include?(n) && $PokemonGlobal && (win_scene?(n) || waiting_for_badge?(n))
+  end
+
+  def self.win_value(n, kind, id)
+    value = LEADERS[n].after_value(kind, id)
+    return value if value.nil? || !win_scene?(n) || @win_scene[:set].include?([kind, id])
+
+    kind == :switch ? !value : @win_scene[:story]
+  end
+
   def self.keep_fight_page?(n)
     return false if !n || !badge_gates?
 
@@ -1183,8 +1296,9 @@ module RebornAP
 
   # While the event picks its page or tests a condition, the switches and variables read through gym_value
   def self.gym_view(map_id, event_id)
-    outer = [@gym_view, @fight_view, @story_view, @titania_view]
+    outer = [@gym_view, @fight_view, @story_view, @titania_view, @win_view]
     n = gym_of(map_id, event_id)
+    @win_view = win_view_of(n)
     left = GYM_LEAVE[[map_id, event_id]]
     @gym_view = gym_active?(n) && !left&.call ? n : nil
     f = FIGHT_VIEW[[map_id, event_id]]
@@ -1193,7 +1307,7 @@ module RebornAP
     @titania_view = TITANIA_EVENTS.include?([map_id, event_id])
     yield
   ensure
-    @gym_view, @fight_view, @story_view, @titania_view = outer
+    @gym_view, @fight_view, @story_view, @titania_view, @win_view = outer
   end
 
   def self.masks_done = ($PokemonGlobal.ap_masks_done ||= [])
@@ -1218,9 +1332,6 @@ module RebornAP
 
     e12 >= 14 && story_mask_on?(:samson)
   end
-
-  # Aya as the player's follower (pbAddDependency2 named "Aya")
-  def self.aya_following? = ($PokemonGlobal.dependentEvents || []).any? { |e| e && e[8] == "Aya" }
 
   # Whether 357 ev15 shows Samson: pages 2-5, 7, 8 (page 0 is Terra, 1, 6 and 9 have no sprite)
   def self.samson_spot?
@@ -1362,13 +1473,16 @@ module RebornAP
     return story unless story.nil?
     return titania_story if @titania_view && kind == :var && id == E13_STORY
     return false if @fight_view && kind == :switch && id == LEADERS[@fight_view].switch
+
+    won = @win_view && win_value(@win_view, kind, id)
+    return won unless won.nil?
     return nil unless @gym_view
     return (kind == :var ? 0 : false) if (LEADERS[@gym_view].gym[3] || []).include?([kind, id])
 
-    entry = LEADERS[@gym_view].after.find { |k, i, _| k == kind && i == id }
-    return nil unless entry
+    value = LEADERS[@gym_view].after_value(kind, id)
+    return nil if value.nil?
 
-    kind == :switch ? !entry[2] : gym_story(@gym_view)
+    kind == :switch ? !value : gym_story(@gym_view)
   end
 
   def self.gym_story(n) = gym_stories[n] || LEADERS[n].gym[1]
@@ -1413,6 +1527,7 @@ module RebornAP
 
   def self.event_setup(interpreter)
     @check_event = nil
+    @win_scene = nil
     backstage_actors_home(interpreter)
   end
 
@@ -1451,6 +1566,7 @@ module RebornAP
     copy_events(map_id, map, &load) if COPIED_EVENTS.key?(map_id)
     restore_gift(map_id, map, &load) if RESTORED_GIFTS.key?(map_id)
     popplio_gift(map) if map_id == POPPLIO[:map]
+    free_europa_scene(map) if map_id == EUROPA_SCENE[0]
     add_magician(map_id, map) if map_id == MAGICIAN[:map]
     add_celebi(map_id, map) if [CELEBI[:present], CELEBI[:past]].include?(map_id)
   end
@@ -1958,6 +2074,7 @@ class Scene_Map
   # doors, Fly, blackouts...
   def transfer_player(*args)
     RebornAP.leave_past($game_temp.player_new_map_id)
+    RebornAP.leave_taka($game_temp.player_new_map_id)
     RebornAP.reset_yard_trains($game_temp.player_new_map_id)
     __ap_transfer_player(*args)
   end
