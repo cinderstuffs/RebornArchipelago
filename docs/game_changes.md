@@ -52,7 +52,9 @@ But you're not. You're an AP player. And you needed that item in the ruined Rebo
 
 But thankfully, the time travel Pokémon has decided to make a stop by Reborn! And yes, that's the real one, not a clone made by Lin.
 
-After restoring Reborn City, Celebi is now available in Opal Ward, on the left side of the Grand Hall's building, playing among the flowers. When talking to it, it will offer you to take you back in time, when Reborn was a wreck.
+<img src="assets/celebi.png" alt="Celebi" width="838">
+
+After restoring Reborn City, Celebi is now available in Opal Ward, on the left side of the Grand Hall's building, playing among the flowers. When talking to it, it will offer to take you back in time, either when Reborn was a wreck, or prior to restoration projects if you've already donated enough money.
 
 You're probably the only person in the Reborn region willing to accept such an offer, but in that case, that's exactly what you need.
 

@@ -21,7 +21,8 @@ class PokemonGlobalMetadata # saved with the game
   attr_accessor :ap_masks_done     # STORY_MASKS keys lifted
   attr_accessor :ap_titania_story  # Titania's own V184 E13 Story (TITANIA_EVENTS)
   attr_accessor :ap_celebi_met
-  attr_accessor :ap_past           # true in the Reborn City of the past (CELEBI)
+  attr_accessor :ap_past           # :city / :projects during a trip with Celebi (CELEBI), nil in the present
+  attr_accessor :ap_projects       # the PROJECTS paid in the present, during a trip
 end
 
 module RebornAP
@@ -397,8 +398,9 @@ module RebornAP
     partner: "Alakazam can only send one person at a time. Come back alone!",
     pokemon: "ALAKAZAM: Kazaaam!",
   }
-  # Outside the Grand Hall: the trip to Reborn City as it was before S479 City Restore, and back. present / past: the
-  # Opal Ward he stands in; landing: the tile in front of him, the same on both
+  # Outside the Grand Hall: two trips, and back. :city = Reborn City before S479 City Restore; :projects = the restored
+  # city before the Grand Hall projects (PROJECTS), offered once one is paid. present / past: the Opal Ward he stands in,
+  # 519 also for :projects; landing: the tile in front of him, the same on both
   CELEBI = { present: 519, past: 29, x: 30, y: 46, direction: 2, sprite: "pkmn_celebi", name: "AP Celebi",
              step_anime: true, cry: "251Cry", landing: [30, 47, 8] }
   CELEBI_TEXTS = {
@@ -408,14 +410,23 @@ module RebornAP
             "It seems to be offering to take you somewhere."],
     again: "Celebi is floating here, humming softly...",
     ask_past: "Travel back to the Reborn City of the past?",
+    ask_trip: "Which Reborn City would you like to travel back to?",
+    trips: { city: "Before the city's restoration", projects: "Before the donation projects" },
+    stay: "Stay in the present",
     waiting: "Celebi is waiting for you.",
     ask_present: "Return to the present?",
   }
-  # The maps of the past, by map tree (MapInfos): leaving them brings the present back. Reborn City (28, interiors
-  # included) without the Water Treatment Center and its Water Grids (467) and the restored Railnet (633); Yureyu Power
-  # Plant (146); Apophyll (15) without the restored one (561); Citae Astrae (305). PAST_MAPS: the old Grand Gate
-  PAST_TREES = [28, 146, 15, 305].freeze
-  PRESENT_TREES = [467, 633, 561].freeze
+  # Donations of the Grand Hall (38 ev37): S652 Railnet Rebuilt, S653 Slums Rebuilt, S679 Azurine rebuilt. Each closes a
+  # map of the restored city: Railnet 634, South Obsidia 528, Azurine Island 569 (and the end of Slums B1F 88)
+  PROJECTS = [652, 653, 679].freeze
+  # The Grand Hall always reads the present: with a project off, 38 ev37 takes a donation of 0 for it (its cost V334-336
+  # is down to 0) and counts it again (V337 City upgrades, V279 Adrienn Relationship)
+  GRAND_HALL = [38, 764].freeze
+  # The maps of a trip, by map tree (MapInfos): leaving them brings the present back. trip => [trees, trees left out].
+  # Reborn City (28, interiors included), Yureyu Power Plant (146), Apophyll (15), Citae Astrae (305). :city leaves out
+  # the Water Treatment Center and its Water Grids (467), the restored Railnet (633) and the restored Apophyll (561);
+  # :projects adds the restored Reborn City (518). PAST_MAPS: the old Grand Gate
+  PAST_TREES = { city: [[28, 146, 15, 305], [467, 633, 561]], projects: [[28, 146, 15, 305, 518], []] }.freeze
   PAST_MAPS = [295, 296, 302, 312].freeze
 
   @socket = nil
@@ -1031,7 +1042,8 @@ module RebornAP
     $PokemonGlobal.ap_withheld = withheld_leaders - [CIEL]
     RESTORED_FLY.each { |map_id| $PokemonGlobal.visitedMaps[map_id] = true }
     $game_variables[KECLEON_QUEST] = 1 if $game_variables[KECLEON_QUEST] == 0
-    travel(past_map?($game_map.map_id)) # a player standing in the old city is in the past until they leave it
+    # a player standing in the old city is in the past until they leave it
+    travel(past_map?($game_map.map_id) ? :city : nil)
     log("city restored by the #{BADGE_NAMES[CIEL]}")
     Kernel.pbMessage(_INTL(RESTORE_NOTICE))
   end
@@ -1585,29 +1597,59 @@ module RebornAP
     lines = texts[:first] if !past && !$PokemonGlobal.ap_celebi_met
     lines.each { |text| Kernel.pbMessage(_INTL(text)) }
     $PokemonGlobal.ap_celebi_met = true
-    return unless Kernel.pbConfirmMessage(_INTL(past ? texts[:ask_present] : texts[:ask_past]))
+    trip = choose_trip unless past
+    return unless past ? Kernel.pbConfirmMessage(_INTL(texts[:ask_present])) : trip
 
-    transfer_player(past ? CELEBI[:present] : CELEBI[:past], *CELEBI[:landing]) { travel(!past) }
+    transfer_player(trip == :city ? CELEBI[:past] : CELEBI[:present], *CELEBI[:landing]) { travel(trip) }
     pbEraseEscapePoint
   end
 
-  # S479 City Restore is the whole difference between the two: events, doors and Fly points read it
-  def self.travel(to_past)
-    $PokemonGlobal.ap_past = to_past
-    set_story([[:switch, CITY_RESTORE, !to_past]])
-    log(to_past ? "to the Reborn City of the past" : "back to the present")
+  # nil: the player stays
+  def self.choose_trip
+    texts = CELEBI_TEXTS
+    if PROJECTS.none? { |id| $game_switches[id] }
+      return Kernel.pbConfirmMessage(_INTL(texts[:ask_past])) ? :city : nil
+    end
+
+    choices = { **texts[:trips], nil => texts[:stay] }.transform_values { |text| _INTL(text) }
+    Kernel.pbChoice(_INTL(texts[:ask_trip]), choices)
   end
 
-  # Called before a transfer (the new map's events must read the present) and on each frame
+  # trip: :city, :projects or nil (the present). The switches are the whole difference: events, doors and Fly points
+  # read S479 City Restore and the PROJECTS
+  def self.travel(trip)
+    $PokemonGlobal.ap_past = trip
+    set_story([[:switch, CITY_RESTORE, trip != :city]])
+    show_projects
+    $PokemonGlobal.ap_projects = nil unless trip
+    log(trip ? "to the past: #{trip}" : "back to the present")
+  end
+
+  # The PROJECTS paid in the present: off during the :projects trip, except in the GRAND_HALL, where one can still be
+  # paid
+  def self.show_projects(map_id = nil)
+    paid = ($PokemonGlobal.ap_projects || []) | PROJECTS.select { |id| $game_switches[id] }
+    $PokemonGlobal.ap_projects = paid
+    shown = $PokemonGlobal.ap_past != :projects || GRAND_HALL.include?(map_id)
+    changed = paid.reject { |id| $game_switches[id] == shown }
+    set_story(changed.map { |id| [:switch, id, shown] }) if changed.any?
+  end
+
+  # Called before a transfer (the new map's events must read the right switches) and on each frame
   def self.leave_past(map_id)
-    travel(false) if $PokemonGlobal&.ap_past && !past_map?(map_id)
+    trip = $PokemonGlobal&.ap_past
+    return unless trip
+    return travel(nil) unless past_map?(map_id, trip)
+
+    show_projects(map_id) if trip == :projects
   end
 
-  def self.past_map?(map_id)
+  def self.past_map?(map_id, trip = :city)
     @past_maps ||= {}
-    @past_maps.fetch(map_id) do
+    @past_maps.fetch([map_id, trip]) do |key|
       trees = map_trees(map_id)
-      @past_maps[map_id] = PAST_MAPS.include?(map_id) || ((trees & PAST_TREES).any? && (trees & PRESENT_TREES).empty?)
+      inside, outside = PAST_TREES[trip]
+      @past_maps[key] = PAST_MAPS.include?(map_id) || ((trees & inside).any? && (trees & outside).empty?)
     end
   end
 
