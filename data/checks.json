@@ -667,7 +667,7 @@
    "wave": 63
   },
   {
-   "name": "Apophyll Beach - TM52 Focus Blast 1",
+   "name": "Apophyll Beach - TM52 Focus Blast",
    "id": 1602900,
    "status": "in_logic",
    "region": "E6a",
@@ -689,9 +689,25 @@
    "cmd": 0,
    "event_index": 0,
    "game_keys": [
-    "16:29:0:0"
+    "16:29:0:0",
+    "563:29:0:0"
    ],
-   "wave": 230
+   "wave": 230,
+   "variants": [
+    {
+     "key": "16:29:0:0",
+     "item": "TM52 Focus Blast",
+     "status": "in_logic",
+     "page_cond": ""
+    },
+    {
+     "key": "563:29:0:0",
+     "item": "TM52 Focus Blast",
+     "status": "in_logic",
+     "page_cond": ""
+    }
+   ],
+   "note": "TM52 Focus Blast: Apophyll Beach before / after the restoration (same tile)"
   },
   {
    "name": "Apophyll Academy - Hidden Soft Sand",
@@ -7151,7 +7167,9 @@
    "event_index": 0,
    "game_keys": [
     "79:142:2:8",
-    "80:165:1:9"
+    "80:165:1:9",
+    "527:142:2:8",
+    "524:165:1:9"
    ],
    "wave": 40,
    "split": [
@@ -7979,9 +7997,7 @@
    "game_keys": [
     "88:39:0:0"
    ],
-   "wave": 15,
-   "filler_only": true,
-   "note": "missable: closed for good once the Railnet Reconstruction project is paid at the Grand Hall (S652)"
+   "wave": 15
   },
   {
    "name": "Obsidia Slums B1F - Hidden Exp. Candy S 2",
@@ -8056,9 +8072,7 @@
    "game_keys": [
     "88:42:0:0"
    ],
-   "wave": 15,
-   "filler_only": true,
-   "note": "missable: closed for good once the Railnet Reconstruction project is paid at the Grand Hall (S652)"
+   "wave": 15
   },
   {
    "name": "Obsidia Slums B1F - Super Potion",
@@ -8083,9 +8097,7 @@
    "game_keys": [
     "88:43:0:0"
    ],
-   "wave": 15,
-   "filler_only": true,
-   "note": "missable: closed for good once the Railnet Reconstruction project is paid at the Grand Hall (S652)"
+   "wave": 15
   },
   {
    "name": "Obsidia Slums B1F - Hidden Cheri Berry",
@@ -8110,9 +8122,7 @@
    "game_keys": [
     "88:48:0:0"
    ],
-   "wave": 15,
-   "filler_only": true,
-   "note": "missable: closed for good once the Railnet Reconstruction project is paid at the Grand Hall (S652)"
+   "wave": 15
   },
   {
    "name": "Obsidia Slums B1F - Friend Ball",
@@ -21085,7 +21095,7 @@
    "wave": 230
   },
   {
-   "name": "Tanzan Depths - Big Nugget 1",
+   "name": "Tanzan Depths - Big Nugget",
    "id": 26003000,
    "status": "in_logic",
    "region": "E10",
@@ -28175,7 +28185,7 @@
    "wave": 160
   },
   {
-   "name": "Agate Circus - Hidden Red Shard 1",
+   "name": "Agate Circus - Hidden Red Shard",
    "id": 35509800,
    "status": "in_logic",
    "region": "E12",
@@ -28200,7 +28210,7 @@
    "wave": 158
   },
   {
-   "name": "Agate Circus - Hidden Purple Shard 1",
+   "name": "Agate Circus - Hidden Purple Shard",
    "id": 35509900,
    "status": "in_logic",
    "region": "E12",
@@ -29469,49 +29479,6 @@
    "wave": 171
   },
   {
-   "name": "Celestinine Cascade - TM28 Leech Life",
-   "id": 35903600,
-   "status": "in_logic",
-   "region": "E12",
-   "rule": {
-    "field_move": "Rock Climb"
-   },
-   "area": "Celestinine Cascade",
-   "kind": "item_ball",
-   "vanilla_item": "TM28 Leech Life",
-   "vanilla_symbol": "TM28",
-   "qty": 1,
-   "map": 359,
-   "map_name": "Celestinine Cascade",
-   "event": 36,
-   "event_name": "Item",
-   "x": 50,
-   "y": 43,
-   "page": 0,
-   "cmd": 0,
-   "event_index": 0,
-   "game_keys": [
-    "359:36:0:0",
-    "360:125:0:0"
-   ],
-   "wave": 230,
-   "variants": [
-    {
-     "key": "359:36:0:0",
-     "item": "TM28 Leech Life",
-     "status": "in_logic",
-     "page_cond": ""
-    },
-    {
-     "key": "360:125:0:0",
-     "item": "TM28 Leech Life",
-     "status": "excluded",
-     "page_cond": ""
-    }
-   ],
-   "note": "TM28 Leech Life: Route 2 (S1428)"
-  },
-  {
    "name": "Celestinine Cascade - TMX2 Fly from Florinia",
    "id": 35907200,
    "status": "in_logic",
@@ -29786,6 +29753,50 @@
     "360:85:0:0"
    ],
    "wave": 163
+  },
+  {
+   "name": "Route 2 - TM28 Leech Life",
+   "id": 36012500,
+   "status": "in_logic",
+   "region": "E12",
+   "rule": {
+    "field_move": "Rock Climb"
+   },
+   "area": "Route 2",
+   "kind": "item_ball",
+   "vanilla_item": "TM28 Leech Life",
+   "vanilla_symbol": "TM28",
+   "qty": 1,
+   "map": 360,
+   "map_name": "Route 2",
+   "event": 125,
+   "event_name": "Item",
+   "x": 10,
+   "y": 82,
+   "page": 0,
+   "cmd": 0,
+   "event_index": 0,
+   "game_keys": [
+    "359:36:0:0",
+    "360:125:0:0"
+   ],
+   "triage": "BIGJRA walkthrough E18: TM28 behind the Rock Climb wall (360 ev30 / 31 / 37), same ball as map359 ev36 (S1428)",
+   "wave": 230,
+   "variants": [
+    {
+     "key": "359:36:0:0",
+     "item": "TM28 Leech Life",
+     "status": "in_logic",
+     "page_cond": ""
+    },
+    {
+     "key": "360:125:0:0",
+     "item": "TM28 Leech Life",
+     "status": "in_logic",
+     "page_cond": ""
+    }
+   ],
+   "note": "TM28 Leech Life: Route 2, also drawn at the edge of Celestinine Cascade (S1428)"
   },
   {
    "name": "Route 2 - Exp. Candy XL 2",
@@ -36921,7 +36932,7 @@
    ]
   },
   {
-   "name": "Beryl Library - Gift Soul Candle 1",
+   "name": "Beryl Library - Gift Soul Candle",
    "id": 42602300,
    "status": "in_logic",
    "region": "E3",
@@ -41181,7 +41192,7 @@
    "wave": 203
   },
   {
-   "name": "South Obsidia Ward - White Flute 2",
+   "name": "South Obsidia Ward - White Flute",
    "id": 52803200,
    "status": "in_logic",
    "region": "E16",
@@ -41244,9 +41255,7 @@
    "game_keys": [
     "528:37:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Affordable Living in Obsidia project is paid at the Grand Hall (S653)"
+   "wave": 203
   },
   {
    "name": "South Obsidia Ward - Hidden PP Up",
@@ -41271,9 +41280,7 @@
    "game_keys": [
     "528:38:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Affordable Living in Obsidia project is paid at the Grand Hall (S653)"
+   "wave": 203
   },
   {
    "name": "North Obsidia Alleyway - Hidden Dusk Ball",
@@ -41351,7 +41358,7 @@
    "wave": 203
   },
   {
-   "name": "Lower Peridot Ward - Gift Venusaurite 1",
+   "name": "Lower Peridot Ward - Gift Venusaurite",
    "id": 53007700,
    "status": "in_logic",
    "region": "E16",
@@ -41497,7 +41504,7 @@
    "reason": "later_story"
   },
   {
-   "name": "Lower Peridot Ward - Gift Decidium-Z 2",
+   "name": "Lower Peridot Ward - Gift Decidium-Z",
    "id": 53008902,
    "status": "in_logic",
    "region": "E16",
@@ -41986,8 +41993,8 @@
   {
    "name": "Jasper Ward - Fairium-Z",
    "id": 53505600,
-   "status": "in_logic",
-   "region": "E16",
+   "status": "excluded",
+   "region": null,
    "rule": null,
    "area": "Jasper Ward",
    "kind": "item_ball",
@@ -42006,7 +42013,8 @@
    "game_keys": [
     "535:56:0:0"
    ],
-   "wave": 204
+   "reason": "later_story",
+   "triage": "wiki Jasper Ward: Fairium-Z after Badge 18; the attendant (535 ev2, S1067) asks for the Ribbon Collar, held by the Sylveon of Labradorra City (774 ev128)"
   },
   {
    "name": "Azurine Lake - Hidden Weakness Policy",
@@ -44172,33 +44180,6 @@
    ]
   },
   {
-   "name": "Apophyll Beach - TM52 Focus Blast 2",
-   "id": 56302900,
-   "status": "in_logic",
-   "region": "E16",
-   "rule": {
-    "field_move": "Rock Climb"
-   },
-   "area": "Apophyll Beach",
-   "kind": "item_ball",
-   "vanilla_item": "TM52 Focus Blast",
-   "vanilla_symbol": "TM52",
-   "qty": 1,
-   "map": 563,
-   "map_name": "Apophyll Beach",
-   "event": 29,
-   "event_name": "Item",
-   "x": 2,
-   "y": 9,
-   "page": 0,
-   "cmd": 0,
-   "event_index": 0,
-   "game_keys": [
-    "563:29:0:0"
-   ],
-   "wave": 230
-  },
-  {
    "name": "Apophyll Academy - Hidden Shoal Shell 2",
    "id": 56401600,
    "status": "in_logic",
@@ -44649,7 +44630,7 @@
    "wave": 203
   },
   {
-   "name": "Apophyll Beach - Water Stone 2",
+   "name": "Apophyll Beach - Water Stone",
    "id": 56700700,
    "status": "in_logic",
    "region": "E16",
@@ -44871,9 +44852,7 @@
    "game_keys": [
     "569:39:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Azurine Island - Tiny Mushroom 2",
@@ -44898,9 +44877,7 @@
    "game_keys": [
     "569:40:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Azurine Island - Tiny Mushroom 3",
@@ -44925,9 +44902,7 @@
    "game_keys": [
     "569:41:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Azurine Island - Tiny Mushroom 4",
@@ -44952,9 +44927,7 @@
    "game_keys": [
     "569:42:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Azurine Island - Tiny Mushroom 5",
@@ -44979,9 +44952,7 @@
    "game_keys": [
     "569:43:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Azurine Island - Tiny Mushroom 6",
@@ -45006,9 +44977,7 @@
    "game_keys": [
     "569:44:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Azurine Island - Hidden Telluric Seed",
@@ -45033,9 +45002,7 @@
    "game_keys": [
     "569:45:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Azurine Island - Hidden Resist Wing 2",
@@ -45060,9 +45027,7 @@
    "game_keys": [
     "569:46:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Azurine Island - Hidden Tiny Mushroom 8",
@@ -45087,9 +45052,7 @@
    "game_keys": [
     "569:47:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Azurine Island - Hidden X Sp. Def",
@@ -45114,9 +45077,7 @@
    "game_keys": [
     "569:48:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Azurine Island - Hidden Repel",
@@ -45141,9 +45102,7 @@
    "game_keys": [
     "569:60:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Azurine Island - Hidden Clever Wing",
@@ -45168,9 +45127,7 @@
    "game_keys": [
     "569:61:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Azurine Island - Hidden Blue Shard 1",
@@ -45195,9 +45152,7 @@
    "game_keys": [
     "569:62:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Azurine Island - Hidden Big Mushroom 1",
@@ -45222,9 +45177,7 @@
    "game_keys": [
     "569:63:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Azurine Island - Hidden Elemental Seed",
@@ -45249,9 +45202,7 @@
    "game_keys": [
     "569:64:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Azurine Nature Center project is paid at the Grand Hall (S679)"
+   "wave": 203
   },
   {
    "name": "Obsidia Alleyway - Hidden Revive",
@@ -48800,7 +48751,8 @@
    "cmd": 71,
    "event_index": 0,
    "game_keys": [
-    "610:7:0:71"
+    "610:7:0:71",
+    "610:7:0:64"
    ],
    "wave": 205
   },
@@ -48830,7 +48782,7 @@
    "wave": 203
   },
   {
-   "name": "Coral Gym - Gift Wise Glasses",
+   "name": "Coral Gym - Gift Wise Glasses for getting 10 volunteers",
    "id": 61300500,
    "status": "in_logic",
    "region": "E16",
@@ -48869,10 +48821,11 @@
      "page_cond": "V339[E16 Story]>=65"
     }
    ],
-   "note": "Wise Glasses: Adrienn's questions, both good results"
+   "note": "optional: Adrienn's volunteer quest (E16 Story 60 = 10 volunteers: Wise Glasses, 65 = 15: the three), the rewards depend on how many are found and the quest closes (user's choice 2026-12-20)",
+   "filler_only": true
   },
   {
-   "name": "Coral Gym - Gift Ability Capsule",
+   "name": "Coral Gym - Gift Ability Capsule for getting 15 volunteers",
    "id": 61300501,
    "status": "in_logic",
    "region": "E16",
@@ -48895,10 +48848,12 @@
     "613:5:5:12"
    ],
    "wave": 214,
-   "forced": true
+   "forced": true,
+   "filler_only": true,
+   "note": "optional: Adrienn's volunteer quest (E16 Story 60 = 10 volunteers: Wise Glasses, 65 = 15: the three), the rewards depend on how many are found and the quest closes (user's choice 2026-12-20)"
   },
   {
-   "name": "Coral Gym - Gift Star Piece",
+   "name": "Coral Gym - Gift Star Piece for getting 15 volunteers",
    "id": 61300502,
    "status": "in_logic",
    "region": "E16",
@@ -48921,7 +48876,9 @@
     "613:5:5:15"
    ],
    "wave": 214,
-   "forced": true
+   "forced": true,
+   "filler_only": true,
+   "note": "optional: Adrienn's volunteer quest (E16 Story 60 = 10 volunteers: Wise Glasses, 65 = 15: the three), the rewards depend on how many are found and the quest closes (user's choice 2026-12-20)"
   },
   {
    "name": "Coral Gym - TM Reward from Adrienn",
@@ -49083,7 +49040,7 @@
    "wave": 230
   },
   {
-   "name": "Tanzan Depths - Exp. Candy XL 1",
+   "name": "Tanzan Depths - Exp. Candy XL",
    "id": 61502300,
    "status": "in_logic",
    "region": "E8",
@@ -49131,7 +49088,7 @@
     {
      "key": "616:7:0:0",
      "item": "Exp. Candy XL",
-     "status": "excluded",
+     "status": "in_logic",
      "page_cond": ""
     }
    ],
@@ -49167,15 +49124,11 @@
    "cmd": 0,
    "event_index": 0,
    "game_keys": [
-    "615:24:0:0"
+    "615:24:0:0",
+    "616:41:0:0"
    ],
    "wave": 229,
-   "missable": {
-    "from_wave": 229,
-    "last_wave": 229,
-    "last_stage": "E18"
-   },
-   "filler_only": true
+   "fact": "Tanzan Depths 615: in 616 once the floor broke (mod, FALLEN_ITEMS)"
   },
   {
    "name": "Tanzan Depths - Hidden PokéSnax 1",
@@ -49207,15 +49160,11 @@
    "cmd": 0,
    "event_index": 0,
    "game_keys": [
-    "615:25:0:0"
+    "615:25:0:0",
+    "616:42:0:0"
    ],
    "wave": 229,
-   "missable": {
-    "from_wave": 229,
-    "last_wave": 229,
-    "last_stage": "E18"
-   },
-   "filler_only": true
+   "fact": "Tanzan Depths 615: in 616 once the floor broke (mod, FALLEN_ITEMS)"
   },
   {
    "name": "Tanzan Depths - Hidden PokéSnax 2",
@@ -49247,15 +49196,11 @@
    "cmd": 0,
    "event_index": 0,
    "game_keys": [
-    "615:26:0:0"
+    "615:26:0:0",
+    "616:43:0:0"
    ],
    "wave": 229,
-   "missable": {
-    "from_wave": 229,
-    "last_wave": 229,
-    "last_stage": "E18"
-   },
-   "filler_only": true
+   "fact": "Tanzan Depths 615: in 616 once the floor broke (mod, FALLEN_ITEMS)"
   },
   {
    "name": "Tanzan Depths - Hidden Purple Shard",
@@ -49287,15 +49232,11 @@
    "cmd": 0,
    "event_index": 0,
    "game_keys": [
-    "615:27:0:0"
+    "615:27:0:0",
+    "616:44:0:0"
    ],
    "wave": 229,
-   "missable": {
-    "from_wave": 229,
-    "last_wave": 229,
-    "last_stage": "E18"
-   },
-   "filler_only": true
+   "fact": "Tanzan Depths 615: in 616 once the floor broke (mod, FALLEN_ITEMS)"
   },
   {
    "name": "Tanzan Depths - Hidden Great Ball",
@@ -49327,15 +49268,11 @@
    "cmd": 0,
    "event_index": 0,
    "game_keys": [
-    "615:28:0:0"
+    "615:28:0:0",
+    "616:45:0:0"
    ],
    "wave": 229,
-   "missable": {
-    "from_wave": 229,
-    "last_wave": 229,
-    "last_stage": "E18"
-   },
-   "filler_only": true
+   "fact": "Tanzan Depths 615: in 616 once the floor broke (mod, FALLEN_ITEMS)"
   },
   {
    "name": "Tanzan Depths - Hidden Escape Rope 2",
@@ -49367,15 +49304,11 @@
    "cmd": 0,
    "event_index": 0,
    "game_keys": [
-    "615:29:0:0"
+    "615:29:0:0",
+    "616:46:0:0"
    ],
    "wave": 229,
-   "missable": {
-    "from_wave": 229,
-    "last_wave": 229,
-    "last_stage": "E18"
-   },
-   "filler_only": true
+   "fact": "Tanzan Depths 615: in 616 once the floor broke (mod, FALLEN_ITEMS)"
   },
   {
    "name": "Tanzan Depths - Hidden Stardust",
@@ -49407,15 +49340,11 @@
    "cmd": 0,
    "event_index": 0,
    "game_keys": [
-    "615:30:0:0"
+    "615:30:0:0",
+    "616:47:0:0"
    ],
    "wave": 229,
-   "missable": {
-    "from_wave": 229,
-    "last_wave": 229,
-    "last_stage": "E18"
-   },
-   "filler_only": true
+   "fact": "Tanzan Depths 615: in 616 once the floor broke (mod, FALLEN_ITEMS)"
   },
   {
    "name": "Tanzan Depths - Hidden Awakening 2",
@@ -49429,6 +49358,10 @@
      },
      {
       "field_move": "Surf"
+     },
+     {
+      "item": "Progressive Crystal Key",
+      "count": 2
      }
     ]
    },
@@ -49491,7 +49424,7 @@
    "name": "Tanzan Depths - Nugget",
    "id": 61901700,
    "status": "in_logic",
-   "region": "E8",
+   "region": "E10",
    "rule": {
     "all": [
      {
@@ -49499,6 +49432,10 @@
      },
      {
       "field_move": "Surf"
+     },
+     {
+      "item": "Progressive Crystal Key",
+      "count": 2
      }
     ]
    },
@@ -49519,13 +49456,13 @@
    "game_keys": [
     "619:17:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles, once the floor of 614 is broken"
   },
   {
    "name": "Tanzan Depths - Modest Mint",
    "id": 61905300,
    "status": "in_logic",
-   "region": "E8",
+   "region": "E10",
    "rule": {
     "all": [
      {
@@ -49533,6 +49470,10 @@
      },
      {
       "field_move": "Surf"
+     },
+     {
+      "item": "Progressive Crystal Key",
+      "count": 2
      }
     ]
    },
@@ -49553,23 +49494,14 @@
    "game_keys": [
     "619:53:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles, once the floor of 614 is broken"
   },
   {
    "name": "Tanzan Depths - Hyper Potion 1",
    "id": 61906000,
-   "status": "in_logic",
-   "region": "E8",
-   "rule": {
-    "all": [
-     {
-      "field_move": "Rock Climb"
-     },
-     {
-      "field_move": "Surf"
-     }
-    ]
-   },
+   "status": "excluded",
+   "region": null,
+   "rule": null,
    "area": "Tanzan Depths",
    "kind": "item_ball",
    "vanilla_item": "Hyper Potion",
@@ -49587,23 +49519,15 @@
    "game_keys": [
     "619:60:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "reason": "unobtainable",
+   "triage": "Tanzan Depths: lower copy of the Larvitar rooms (floor of 614 whole), its items are behind rocks that cannot be removed or in rooms never entered (reach_sim); not in the BIGJRA guide"
   },
   {
    "name": "Tanzan Depths - Hyper Potion 2",
    "id": 61906100,
-   "status": "in_logic",
-   "region": "E8",
-   "rule": {
-    "all": [
-     {
-      "field_move": "Rock Climb"
-     },
-     {
-      "field_move": "Surf"
-     }
-    ]
-   },
+   "status": "excluded",
+   "region": null,
+   "rule": null,
    "area": "Tanzan Depths",
    "kind": "item_ball",
    "vanilla_item": "Hyper Potion",
@@ -49621,23 +49545,15 @@
    "game_keys": [
     "619:61:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "reason": "unobtainable",
+   "triage": "Tanzan Depths: lower copy of the Larvitar rooms (floor of 614 whole), its items are behind rocks that cannot be removed or in rooms never entered (reach_sim); not in the BIGJRA guide"
   },
   {
    "name": "Tanzan Depths - Hyper Potion 3",
    "id": 61906200,
-   "status": "in_logic",
-   "region": "E8",
-   "rule": {
-    "all": [
-     {
-      "field_move": "Rock Climb"
-     },
-     {
-      "field_move": "Surf"
-     }
-    ]
-   },
+   "status": "excluded",
+   "region": null,
+   "rule": null,
    "area": "Tanzan Depths",
    "kind": "item_ball",
    "vanilla_item": "Hyper Potion",
@@ -49655,13 +49571,14 @@
    "game_keys": [
     "619:62:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "reason": "unobtainable",
+   "triage": "Tanzan Depths: lower copy of the Larvitar rooms (floor of 614 whole), its items are behind rocks that cannot be removed or in rooms never entered (reach_sim); not in the BIGJRA guide"
   },
   {
    "name": "Tanzan Depths - Focus Sash",
    "id": 61910500,
    "status": "in_logic",
-   "region": "E8",
+   "region": "E10",
    "rule": {
     "all": [
      {
@@ -49669,6 +49586,10 @@
      },
      {
       "field_move": "Surf"
+     },
+     {
+      "item": "Progressive Crystal Key",
+      "count": 2
      }
     ]
    },
@@ -49689,23 +49610,14 @@
    "game_keys": [
     "619:105:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles, once the floor of 614 is broken"
   },
   {
    "name": "Tanzan Depths - Hyper Potion 4",
    "id": 62007400,
-   "status": "in_logic",
-   "region": "E8",
-   "rule": {
-    "all": [
-     {
-      "field_move": "Rock Climb"
-     },
-     {
-      "field_move": "Surf"
-     }
-    ]
-   },
+   "status": "excluded",
+   "region": null,
+   "rule": null,
    "area": "Tanzan Depths",
    "kind": "item_ball",
    "vanilla_item": "Hyper Potion",
@@ -49723,23 +49635,15 @@
    "game_keys": [
     "620:74:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "reason": "unobtainable",
+   "triage": "Tanzan Depths: lower copy of the Larvitar rooms (floor of 614 whole), its items are behind rocks that cannot be removed or in rooms never entered (reach_sim); not in the BIGJRA guide"
   },
   {
    "name": "Tanzan Depths - Hyper Potion 5",
    "id": 62007500,
-   "status": "in_logic",
-   "region": "E8",
-   "rule": {
-    "all": [
-     {
-      "field_move": "Rock Climb"
-     },
-     {
-      "field_move": "Surf"
-     }
-    ]
-   },
+   "status": "excluded",
+   "region": null,
+   "rule": null,
    "area": "Tanzan Depths",
    "kind": "item_ball",
    "vanilla_item": "Hyper Potion",
@@ -49757,13 +49661,14 @@
    "game_keys": [
     "620:75:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "reason": "unobtainable",
+   "triage": "Tanzan Depths: lower copy of the Larvitar rooms (floor of 614 whole), its items are behind rocks that cannot be removed or in rooms never entered (reach_sim); not in the BIGJRA guide"
   },
   {
    "name": "Tanzan Depths - Jolly Mint",
    "id": 62007600,
    "status": "in_logic",
-   "region": "E8",
+   "region": "E10",
    "rule": {
     "all": [
      {
@@ -49771,6 +49676,10 @@
      },
      {
       "field_move": "Surf"
+     },
+     {
+      "item": "Progressive Crystal Key",
+      "count": 2
      }
     ]
    },
@@ -49791,13 +49700,13 @@
    "game_keys": [
     "620:76:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles, once the floor of 614 is broken"
   },
   {
    "name": "Tanzan Depths - Timid Mint",
    "id": 62007700,
    "status": "in_logic",
-   "region": "E8",
+   "region": "E10",
    "rule": {
     "all": [
      {
@@ -49805,6 +49714,10 @@
      },
      {
       "field_move": "Surf"
+     },
+     {
+      "item": "Progressive Crystal Key",
+      "count": 2
      }
     ]
    },
@@ -49825,23 +49738,14 @@
    "game_keys": [
     "620:77:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles, once the floor of 614 is broken"
   },
   {
    "name": "Tanzan Depths - Hyper Potion 6",
    "id": 62007900,
-   "status": "in_logic",
-   "region": "E8",
-   "rule": {
-    "all": [
-     {
-      "field_move": "Rock Climb"
-     },
-     {
-      "field_move": "Surf"
-     }
-    ]
-   },
+   "status": "excluded",
+   "region": null,
+   "rule": null,
    "area": "Tanzan Depths",
    "kind": "item_ball",
    "vanilla_item": "Hyper Potion",
@@ -49859,13 +49763,14 @@
    "game_keys": [
     "620:79:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "reason": "unobtainable",
+   "triage": "Tanzan Depths: lower copy of the Larvitar rooms (floor of 614 whole), its items are behind rocks that cannot be removed or in rooms never entered (reach_sim); not in the BIGJRA guide"
   },
   {
-   "name": "Tanzan Depths - Ability Capsule 1",
+   "name": "Tanzan Depths - Ability Capsule",
    "id": 62008000,
    "status": "in_logic",
-   "region": "E8",
+   "region": "E10",
    "rule": {
     "all": [
      {
@@ -49873,6 +49778,10 @@
      },
      {
       "field_move": "Surf"
+     },
+     {
+      "item": "Progressive Crystal Key",
+      "count": 2
      }
     ]
    },
@@ -49893,23 +49802,14 @@
    "game_keys": [
     "620:80:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles, once the floor of 614 is broken"
   },
   {
    "name": "Tanzan Depths - Big Nugget 2",
    "id": 62106600,
-   "status": "in_logic",
-   "region": "E8",
-   "rule": {
-    "all": [
-     {
-      "field_move": "Rock Climb"
-     },
-     {
-      "field_move": "Surf"
-     }
-    ]
-   },
+   "status": "excluded",
+   "region": null,
+   "rule": null,
    "area": "Tanzan Depths",
    "kind": "item_ball",
    "vanilla_item": "Big Nugget",
@@ -49927,23 +49827,15 @@
    "game_keys": [
     "621:66:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "reason": "unobtainable",
+   "triage": "Tanzan Depths: lower copy of the Larvitar rooms (floor of 614 whole), its items are behind rocks that cannot be removed or in rooms never entered (reach_sim); not in the BIGJRA guide"
   },
   {
    "name": "Tanzan Depths - Exp. Candy XL 2",
    "id": 62106700,
-   "status": "in_logic",
-   "region": "E8",
-   "rule": {
-    "all": [
-     {
-      "field_move": "Rock Climb"
-     },
-     {
-      "field_move": "Surf"
-     }
-    ]
-   },
+   "status": "excluded",
+   "region": null,
+   "rule": null,
    "area": "Tanzan Depths",
    "kind": "item_ball",
    "vanilla_item": "Exp. Candy XL",
@@ -49961,23 +49853,15 @@
    "game_keys": [
     "621:67:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "reason": "unobtainable",
+   "triage": "Tanzan Depths: lower copy of the Larvitar rooms (floor of 614 whole), its items are behind rocks that cannot be removed or in rooms never entered (reach_sim); not in the BIGJRA guide"
   },
   {
    "name": "Tanzan Depths - Ability Capsule 2",
    "id": 62106800,
-   "status": "in_logic",
-   "region": "E8",
-   "rule": {
-    "all": [
-     {
-      "field_move": "Rock Climb"
-     },
-     {
-      "field_move": "Surf"
-     }
-    ]
-   },
+   "status": "excluded",
+   "region": null,
+   "rule": null,
    "area": "Tanzan Depths",
    "kind": "item_ball",
    "vanilla_item": "Ability Capsule",
@@ -49995,23 +49879,15 @@
    "game_keys": [
     "621:68:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "reason": "unobtainable",
+   "triage": "Tanzan Depths: lower copy of the Larvitar rooms (floor of 614 whole), its items are behind rocks that cannot be removed or in rooms never entered (reach_sim); not in the BIGJRA guide"
   },
   {
    "name": "Tanzan Depths - Adamant Mint 1",
    "id": 62106900,
-   "status": "in_logic",
-   "region": "E8",
-   "rule": {
-    "all": [
-     {
-      "field_move": "Rock Climb"
-     },
-     {
-      "field_move": "Surf"
-     }
-    ]
-   },
+   "status": "excluded",
+   "region": null,
+   "rule": null,
    "area": "Tanzan Depths",
    "kind": "item_ball",
    "vanilla_item": "Adamant Mint x5",
@@ -50029,13 +49905,14 @@
    "game_keys": [
     "621:69:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "reason": "unobtainable",
+   "triage": "Tanzan Depths: lower copy of the Larvitar rooms (floor of 614 whole), its items are behind rocks that cannot be removed or in rooms never entered (reach_sim); not in the BIGJRA guide"
   },
   {
    "name": "Tanzan Depths - Amplifield Rock",
    "id": 62107000,
    "status": "in_logic",
-   "region": "E8",
+   "region": "E10",
    "rule": {
     "all": [
      {
@@ -50043,6 +49920,10 @@
      },
      {
       "field_move": "Surf"
+     },
+     {
+      "item": "Progressive Crystal Key",
+      "count": 2
      }
     ]
    },
@@ -50063,13 +49944,13 @@
    "game_keys": [
     "621:70:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles, once the floor of 614 is broken"
   },
   {
-   "name": "Tanzan Depths - Adamant Mint 2",
+   "name": "Tanzan Depths - Adamant Mint",
    "id": 62107100,
    "status": "in_logic",
-   "region": "E8",
+   "region": "E10",
    "rule": {
     "all": [
      {
@@ -50077,6 +49958,10 @@
      },
      {
       "field_move": "Surf"
+     },
+     {
+      "item": "Progressive Crystal Key",
+      "count": 2
      }
     ]
    },
@@ -50097,13 +49982,13 @@
    "game_keys": [
     "621:71:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles, once the floor of 614 is broken"
   },
   {
    "name": "Tanzan Depths - Glitter Ball",
    "id": 62107200,
    "status": "in_logic",
-   "region": "E8",
+   "region": "E10",
    "rule": {
     "all": [
      {
@@ -50111,6 +49996,10 @@
      },
      {
       "field_move": "Surf"
+     },
+     {
+      "item": "Progressive Crystal Key",
+      "count": 2
      }
     ]
    },
@@ -50131,13 +50020,13 @@
    "game_keys": [
     "621:72:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles, once the floor of 614 is broken"
   },
   {
    "name": "Tanzan Depths - Rockium-Z",
    "id": 62111200,
    "status": "in_logic",
-   "region": "E8",
+   "region": "E10",
    "rule": {
     "all": [
      {
@@ -50145,6 +50034,10 @@
      },
      {
       "field_move": "Surf"
+     },
+     {
+      "item": "Progressive Crystal Key",
+      "count": 2
      }
     ]
    },
@@ -50165,13 +50058,13 @@
    "game_keys": [
     "621:112:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles, once the floor of 614 is broken"
   },
   {
    "name": "Tanzan Depths - Hidden Dark Gem 2",
    "id": 62111300,
    "status": "in_logic",
-   "region": "E8",
+   "region": "E10",
    "rule": {
     "all": [
      {
@@ -50179,6 +50072,10 @@
      },
      {
       "field_move": "Surf"
+     },
+     {
+      "item": "Progressive Crystal Key",
+      "count": 2
      }
     ]
    },
@@ -50199,13 +50096,13 @@
    "game_keys": [
     "621:113:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles, once the floor of 614 is broken"
   },
   {
    "name": "Tanzan Depths - Hidden Exp. Candy XL 2",
    "id": 62111700,
    "status": "in_logic",
-   "region": "E8",
+   "region": "E10",
    "rule": {
     "all": [
      {
@@ -50213,6 +50110,10 @@
      },
      {
       "field_move": "Surf"
+     },
+     {
+      "item": "Progressive Crystal Key",
+      "count": 2
      }
     ]
    },
@@ -50233,7 +50134,7 @@
    "game_keys": [
     "621:117:0:0"
    ],
-   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles (no item needed, not modelled)"
+   "triage": "BIGJRA walkthrough E18 'Climbin' in Tanzan Depths': Larvitar puzzles, once the floor of 614 is broken"
   },
   {
    "name": "Devon Corp B1F - Steelixite 1",
@@ -50262,7 +50163,7 @@
    "triage": "BIGJRA walkthrough E17 'Railnet Reconstruction Project': Devon basement (Steelixite)"
   },
   {
-   "name": "Devon Corp B1F - Steelixite 2",
+   "name": "Devon Corp B1F - Steelixite",
    "id": 62200500,
    "status": "in_logic",
    "region": "E17a",
@@ -50434,9 +50335,7 @@
    "game_keys": [
     "634:48:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Railnet Reconstruction project is paid at the Grand Hall (S652)"
+   "wave": 203
   },
   {
    "name": "Underground Railnet - Hidden Red Shard 4",
@@ -50461,9 +50360,7 @@
    "game_keys": [
     "634:49:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Railnet Reconstruction project is paid at the Grand Hall (S652)"
+   "wave": 203
   },
   {
    "name": "Underground Railnet - Hidden Red Shard 5",
@@ -50488,9 +50385,7 @@
    "game_keys": [
     "634:52:0:0"
    ],
-   "wave": 203,
-   "filler_only": true,
-   "note": "missable: closed for good once the Railnet Reconstruction project is paid at the Grand Hall (S652)"
+   "wave": 203
   },
   {
    "name": "Route 2 - Elemental Seed",
@@ -54486,7 +54381,7 @@
    "wave": 217
   },
   {
-   "name": "Tourmaline Desert - Hidden Potion 1",
+   "name": "Tourmaline Desert - Hidden Potion",
    "id": 68703700,
    "status": "in_logic",
    "region": "E17a",
@@ -57530,8 +57425,8 @@
   {
    "name": "Tourmaline Desert - Hidden Potion 2",
    "id": 69503200,
-   "status": "in_logic",
-   "region": "E17a",
+   "status": "excluded",
+   "region": null,
    "rule": null,
    "area": "Tourmaline Desert",
    "kind": "hidden",
@@ -57550,13 +57445,14 @@
    "game_keys": [
     "695:32:0:0"
    ],
-   "triage": "Northeast Tourmaline Desert (state with the oases untouched), west part across the water, beside the Dragonium-Z; BIGJRA walkthrough E17 '1R253 Scrapyard': 'the goodies that require Surf'"
+   "reason": "unobtainable",
+   "triage": "Tourmaline Desert 695: west part, closed without the Mirage Tower (user's test 2026-12-26)"
   },
   {
    "name": "Tourmaline Desert - Hidden Peppermint 1",
    "id": 69503300,
-   "status": "in_logic",
-   "region": "E17a",
+   "status": "excluded",
+   "region": null,
    "rule": null,
    "area": "Tourmaline Desert",
    "kind": "hidden",
@@ -57575,7 +57471,8 @@
    "game_keys": [
     "695:33:0:0"
    ],
-   "triage": "Northeast Tourmaline Desert (state with the oases untouched), west part across the water, beside the Dragonium-Z; BIGJRA walkthrough E17 '1R253 Scrapyard': 'the goodies that require Surf'"
+   "reason": "unobtainable",
+   "triage": "Tourmaline Desert 695: west part, closed without the Mirage Tower (user's test 2026-12-26)"
   },
   {
    "name": "Tourmaline Desert - Hidden Blue Shard 6",
@@ -58702,7 +58599,7 @@
    "wave": 217
   },
   {
-   "name": "Tourmaline Desert - Hidden Peppermint 2",
+   "name": "Tourmaline Desert - Hidden Peppermint",
    "id": 70409300,
    "status": "in_logic",
    "region": "E17a",
@@ -60131,7 +60028,7 @@
    "wave": 232
   },
   {
-   "name": "Route 4 - Hidden X Sp. Def 1",
+   "name": "Route 4 - Hidden X Sp. Def",
    "id": 71311600,
    "status": "in_logic",
    "region": "E18",
