@@ -68,8 +68,40 @@ The mod changes this behavior to make the switch right after accepting or refusi
 
 If you start Amaria's underwater puzzle while on a Zekrom route, and go to Tourmaline Desert to start a Reshiram route, the switch will take place.
 
+## Recovered missed items
+
+The more I've been mapping this game, the more I find out about items no longer accessible as the story progresses. This actually happens a lot, and it'd be a shame if the apworld ends up having too many items that are basically useless.
+
+Some changes needed to be made to limit the amount of items that can be missed; hence why Celebi is a thing. (Almost) all of them are minor changes, so you probably won't notice them.
+
+While I can't guarantee all missable items will be successfully recovered, expect this list to be updated from time to time, especially regarding early-game items.
+
+- A trainer in 7th Street blocks a hidden item in the corner of the room he's in, if he doesn't walk to battle you or if you leave the room after battling him. To avoid missing a trivial check, he will move away from the corner after his battle to give free access to the item.
+
+- In North Peridot Ward, a woman gets attacked in her house, trusts you to keep her Igglybuff safe, and provides 2 items upon giving it back after Reborn's restoration. The initial attack only happens before the 4th badge; it now always occurs as long as Reborn City hasn't been restored or you've travelled back in time with Celebi.
+
+- DJ Arclight will always give his autograph before giving the Mega-Z Ring.
+
+- Spinel Museum's gentlemen would no longer provide a fossil if Noel's battle was available or done; it will now always give it.
+
+- As part of the Magikarp chase sidequest, the Magma/Aqua grunt part of it doesn't give his check in a post-restoration Reborn state. While Celebi can help you get it in the past, this wouldn't prevent the item from getting lost if you follow the quest after Reborn's restoration. Therefore, the grunt now gives it no matter if you're before or after Reborn's restoration.
+
+- If you refuse Popplio in your team upon rescuing it in Coral Lighthouse, the game would 'reward' you with a Never-Melt Ice. Now, you always get it.
+
+- In the Water Treatment Center, not getting the Beryl Grid Key check and still completing the area would make the original check lost. The mod recovers it.
+
+- In Tanzan Depths (accessed from the Gargantuan Steelix's tunnels), the small rooms with green crystals had checks that could be lost if you collapsed the room before getting them. Upon leaving and going back, the mod sends you back to the rooms' original state if there are still available checks inside.
+
+- In Tanzan Depths (accessed from Tanzan Cove), collapsing the second room could cause to lose several items. If not claimed, these items are now put back on the floor below.
+
+- Still in Tanzan Depths (still accessed from Tanzan Cove), in the Larvitar's puzzle, completing a section in the most straightforward way (without getting the items on the way) would cause items to be permanently lost. The rocks blocking them will now disappear upon completion.
+
+- In Tourmaline Desert, Scrapyard's trains that lead directly to some items go back to their initial positions if said items haven't been claimed.
+
+- In Agata Circus, the free Cotton Candy given by a clown's shop would be lost if you talk with Samson before Ringmaster. It is now always gifted.
+
+- In Obsidia Ward's mall, the Membership Card's check would be if you already have the card by other means; you now always get it.
+
 ## Miscellaneous
 
 - Ability Capsules sellers in 7th Street and Agate Circus give 3 random checks. They then sell regular Ability Capsule.
-
-- A trainer in 7th Street blocks a hidden item in the corner of the room he's in, if he doesn't walk to battle you or if you leave the room after battling him. To avoid missing a trivial check, he will move away from the corner after his battle to give free access to the item.

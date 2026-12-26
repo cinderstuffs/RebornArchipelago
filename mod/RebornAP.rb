@@ -209,6 +209,25 @@ module RebornAP
     # V193 E14 Story 30 (end of Ametrine City, 439 ev157)
     agate_aces: { events: [[357, 11], [357, 12], [357, 14]], values: [[:var, 173, 10]],
                   done: -> { real_var(184) < 5 && !real_switch(499) && real_var(193) < 30 } },
+    # Ms. Linda's Igglybuff (Peridot Ward houses, V52 Baby Mug Event): the two Team Meteor grunts next door (65 ev1-2,
+    # sets 2) and in her house (64 ev3-4, their fight sets 3) go to an empty page on S134 Fourth Gym Done. Kept in the
+    # Reborn City before S479 City Restore, Celebi's past included: her gifts in the restored city need the Igglybuff
+    igglybuff: { events: [[64, 3], [64, 4], [65, 1], [65, 2]], values: [[:switch, 134, false]],
+                 done: -> { real_switch(CITY_RESTORE) } },
+    # Spinel Museum's fossil (241 ev22, on S243 Tanzan Meteor2): the two Team Meteor grunts at the museum by night (241
+    # ev20-21, set S242) then in Tanzan Mountain (231 ev44-45, their fight sets S243) go to an empty page on S254 Ninth
+    # Badge. Kept after Noel: S242 and S243 are enough to send them away, each on their own empty page
+    museum: { events: [[241, 20], [241, 21], [231, 44], [231, 45]], values: [[:switch, 254, false]] },
+    # Tanzan Mountain, the three entrances of Tanzan Depths: to 614, or to 617 (broken floor, a dead end) once S740 /
+    # S741 / S742 is on. 614 while an item is left there; the switches stay on for the rooms below (616 ev4)
+    tanzan_floor: { events: [[260, 5], [260, 6], [260, 7]],
+                    values: [[:switch, 740, false], [:switch, 741, false], [:switch, 742, false]],
+                    done: -> { !items_left?(FLOOR_ITEMS) } },
+    # Nightclub, Arclight (826 ev8): page 2 (S708, Felicia of Apophyll Academy asks for his autograph) gives it, then
+    # self switch A; pages 4-5 (V160 7th St Pokemon Resc >= 25, the five Pokemon returned: his Mega-Z Ring; 26 after it)
+    # hide it. V160 reads below 25 until he gave it: Felicia also takes an autograph found elsewhere
+    arc_autograph: { events: [[826, 8]], values: [[:var, 160, 20]],
+                     done: -> { !real_switch(708) || $game_self_switches[[826, 8, "A"]] } },
   }.freeze
   STORY_MASK_EVENTS = STORY_MASKS.flat_map { |key, mask| mask[:events].map { |e| [e, key] } }
                                  .group_by(&:first).transform_values { |pairs| pairs.map(&:last) }.freeze
@@ -295,9 +314,28 @@ module RebornAP
                        step_anime: true, cry: "065Cry" }
   # ev44 the clown trainer Bert, ev106 a wandering Donphan
   MAGICIAN_MOVED = [{ event: 44, x: 42, y: 27, direction: 4 }, { event: 106, x: 42, y: 28 }]
-  # map => [[map, event] copied, id of the copy]. Lapis Water Grid Beryl Grid Key: 468 / 492 dirty water, 491 / 503
-  # clean water (S548 Sewer Cleared)
-  COPIED_EVENTS = { 491 => [[468, 50], 54], 503 => [[492, 39], 43] }.freeze
+  # Tanzan Depths. The floor of 615 breaks for good (S743 Break Depths 4, 615 ev1): its hidden items left there lie in
+  # 616 below, as the game does for the Exp. Candy XL (615 ev23 / 616 ev7, S2057). 615 event => [event id in 616, x, y]
+  FALLEN_ITEMS = { 24 => [41, 30, 25], 25 => [42, 33, 23], 26 => [43, 35, 24], 27 => [44, 42, 24], 28 => [45, 38, 22],
+                   29 => [46, 34, 25], 30 => [47, 43, 23] }.freeze
+  # [616, event] => self switch of the same item in 615, on once taken there
+  FALLEN_FROM = FALLEN_ITEMS.to_h { |from, (id, _, _)| [[616, id], [615, from, "A"]] }.freeze
+  # map => [map copied from, { event copied => [id of the copy, x, y (none: same tile)] }]. Lapis Water Grid Beryl Grid
+  # Key: 468 / 492 dirty water, 491 / 503 clean water (S548 Sewer Cleared)
+  COPIED_EVENTS = { 491 => [468, { 50 => [54] }], 503 => [492, { 39 => [43] }], 616 => [615, FALLEN_ITEMS] }.freeze
+  # S410: the key's page on it (ball drawn, not taken) is left out of the copies, no event of 503 turns it off for a
+  # player who comes in with it on
+  LOWER_LEVEL = 410
+  # Hidden items of 614, whose floor breaks too (614 ev5, S740 / S741 / S742)
+  FLOOR_ITEMS = (6..9).map { |id| [614, id] }.freeze
+  # Larvitar puzzles: map => switch once solved (S736 / S737 / S738 LarvitarPuzzle); the rocks are the events "Yum"
+  LARVITAR_PUZZLES = { 620 => 736, 619 => 737, 621 => 738 }.freeze
+  # restored map => [pre-restore map, event, page]. The gang member of the restored city sets V155 Magikarp without the
+  # Metronome (Lapis Ward on the Aqua side, North Obsidia Ward on the Magma side): same event, give cut out
+  RESTORED_GIFTS = { 524 => [80, 165, 1], 527 => [79, 142, 2] }.freeze
+  # Coral Lighthouse, Popplio. Command numbers: refused = the give of the "No" branch, accepted = the end of the "Yes"
+  # branch, where the same give goes (MOD_EVENTS of tools/export_apworld.py)
+  POPPLIO = { map: 610, event: 7, page: 0, refused: 71, accepted: 64 }.freeze
   # common event "Center Clear": removes the partners (Aya)
   CENTER_CLEAR = 10
   # S479 City Restore; restored map => [pre-restore map, x, y]
@@ -315,6 +353,24 @@ module RebornAP
   TAKA = 362
   TAKA_COMES = 2
   TAKA_ROUTE = 878
+  # 1R253 Scrapyard: trains of 663 and 692, each a one-way ride, used once. Items: event ids, taken = self switch A.
+  # Pit of 663: entered only on the train of ev154, left by a ledge. V370: 0 train at the top, 1 at the bottom, set by the
+  # ride and by the entrances from the desert (664 ev8-11) once V371 is 6. The train's top is beside the door from 691.
+  # Hill of 663 (ev17 Steel Memory, ev170 Max Repel): entered only on the train of ev35, V364 (1 = used).
+  # 692: reached by the train 663 ev100 (V371 1), or from the town (665 ev14) once V374 is 3. V371: 0, 1 ride of 663 ev102
+  # (V367 1), 6 arrival in 692 (ev20, autorun below 6) or puzzle skipped (White Shard 663 ev173). V372 to V374: trains of
+  # 692 (ev70, ev71, ev91); ev71 closes the side of ev1
+  YARD = 663
+  YARD_TOP = 692
+  PIT_SIDE = 691
+  PIT_TRAIN = 370
+  PIT_ITEMS = [[YARD, 18], [YARD, 172]].freeze
+  HILL_TRAIN = 364
+  HILL_ITEMS = [[YARD, 17], [YARD, 170]].freeze
+  TOP_TRAIN = 371
+  TOP_PUSHED = 367
+  TOP_RIDES = [372, 373, 374].freeze
+  TOP_ITEMS = [1, 92, 93, 94].map { |id| [YARD_TOP, id] }.freeze
   PRE_RESTORE_FLY = {
     519 => [29, 35, 46],  # Opal Ward
     530 => [37, 35, 34],  # Lower Peridot Ward
@@ -378,6 +434,7 @@ module RebornAP
   @passwords = nil      # password => value from "init" (exppercent: Exp_Percent or nil)
   @check_event = nil    # [map, event] of the running event once one of its gives sent a check (CHECK_TEXTS)
   @collected = false    # the running script's give sent a check (skip_received_text)
+  @puzzle_open = nil    # map of a Larvitar puzzle whose rocks are still shown (clear_larvitar_rocks)
   @announced = {}       # location id => true: the check already showed the player their own item
 
   def self.log(text)
@@ -400,6 +457,7 @@ module RebornAP
     meet_cain
     call_elias
     lift_story_masks
+    clear_larvitar_rocks
   rescue StandardError => e
     log("update error: #{e.class}: #{e.message}\n#{e.backtrace.first(5).join("\n")}")
   end
@@ -836,16 +894,17 @@ module RebornAP
 
   def self.unconditional_page(pages, index)
     @unconditional_pages ||= {}
-    @unconditional_pages[pages[index].object_id] ||= Marshal.load(Marshal.dump(pages[index])).tap do |page|
+    @unconditional_pages[pages[index].object_id] ||= deep_copy(pages[index]).tap do |page|
       c = page.condition
       c.switch1_valid = c.switch2_valid = c.variable_valid = c.self_switch_valid = false
     end
   end
 
-  # Pages an event picks from instead of its own (nil: its own)
+  # Pages an event picks from instead of its own ([]: the event is not there, nil: its own)
   def self.leader_pages(map_id, event)
     return [] if [map_id, event.id] == AVALUGG && real_switch(AVALUGG_CLEAR)
     return [] if celebi_hidden?(map_id, event)
+    return [] if larvitar_rock?(map_id, event) || fallen_item_taken?(map_id, event.id)
 
     pages = event.pages
     n = LEADER_EVENTS[[map_id, event.id]]
@@ -855,6 +914,48 @@ module RebornAP
     return pages[0, 1] if keep_fight_page?(LEADER_TRIGGERS[[map_id, event.id]])
 
     door_pages(LEADER_DOORS[[map_id, event.id]], pages)
+  end
+
+  # Rock of a solved Larvitar puzzle: the game leaves those the Larvitar did not eat, for good, in front of the items
+  def self.larvitar_rock?(map_id, event)
+    solved = LARVITAR_PUZZLES[map_id]
+    solved && event.name == "Yum" && real_switch(solved) && @puzzle_open != map_id
+  end
+
+  # A puzzle solved under the player's eyes: its rocks go away in a fade, once the Larvitar's exit scene is over
+  def self.clear_larvitar_rocks
+    map_id = $game_map.map_id
+    solved = LARVITAR_PUZZLES[map_id]
+    if solved && !real_switch(solved)
+      @puzzle_open = map_id
+    elsif @puzzle_open != map_id
+      @puzzle_open = nil
+    elsif can_give_items?
+      fade_larvitar_rocks(map_id)
+    end
+  end
+
+  # Self switch A: a rock the Larvitar ate
+  def self.fade_larvitar_rocks(map_id)
+    left = $game_map.events.any? { |id, e| e.event.name == "Yum" && !$game_self_switches[[map_id, id, "A"]] }
+    return @puzzle_open = nil unless left
+
+    refresh_in_fade { @puzzle_open = nil }
+    log("map #{map_id}: puzzle solved, rocks removed")
+  end
+
+  # The block runs once the screen is dark. The sprites are updated there: they show the new pages when it comes back
+  def self.refresh_in_fade
+    pbFadeOutIn(99999) do
+      yield
+      $game_map.refresh
+      $scene.spriteset.update if $scene.respond_to?(:spriteset)
+    end
+  end
+
+  def self.fallen_item_taken?(map_id, event_id)
+    taken = FALLEN_FROM[[map_id, event_id]]
+    taken && $game_self_switches[taken]
   end
 
   # the event picks the last page whose conditions hold
@@ -901,11 +1002,7 @@ module RebornAP
     $PokemonGlobal.ap_withheld = withheld_leaders - [n]
     gym_stories[n] = $game_variables[leader.story_var[1]] if leader.gym && !held
     if n == SAMSON && $game_map.map_id == FIORE_MANSION
-      pbFadeOutIn(99999) do
-        set_story(leader.after)
-        $game_map.refresh
-        $scene.spriteset.update if $scene.respond_to?(:spriteset)
-      end
+      refresh_in_fade { set_story(leader.after) }
     else
       set_story(leader.after)
     end
@@ -944,6 +1041,28 @@ module RebornAP
 
     log("Taka comes along: S#{TAKA_ROUTE}")
     set_story([[:switch, TAKA_ROUTE, true]])
+  end
+
+  def self.items_left?(items) = items.any? { |map_id, id| !$game_self_switches[[map_id, id, "A"]] }
+
+  # Before a transfer: the trains leading to the items still there are back at their start
+  def self.reset_yard_trains(map_id)
+    from = $game_map&.map_id
+    values = []
+    if map_id == YARD
+      values << [:var, PIT_TRAIN, 0] if from == PIT_SIDE && items_left?(PIT_ITEMS)
+      values << [:var, HILL_TRAIN, 0] if items_left?(HILL_ITEMS)
+      if $game_variables[TOP_TRAIN].to_i > 1 && $game_variables[TOP_PUSHED].to_i > 0 && items_left?(TOP_ITEMS)
+        values << [:var, TOP_TRAIN, 1]
+      end
+    elsif map_id == YARD_TOP && from == YARD && items_left?(TOP_ITEMS)
+      values.concat(TOP_RIDES.map { |id| [:var, id, 0] })
+    end
+    values.reject! { |_, id, value| $game_variables[id].to_i == value }
+    return if values.empty?
+
+    set_story(values)
+    log("Scrapyard trains: #{values.map { |_, id, value| "V#{id} = #{value}" }.join(', ')}")
   end
 
   # [[:switch / :var, id, value]...]
@@ -1315,30 +1434,57 @@ module RebornAP
     end
   end
 
-  # the engine caches the map data: the events are added once. `load`: map id => map data
+  # Changes the data of a map, once per map (Cache_Game#map_load). `load`: map id => map data
   def self.map_loaded(map_id, map, &load)
-    copy_event(map_id, map, &load) if COPIED_EVENTS.key?(map_id)
+    copy_events(map_id, map, &load) if COPIED_EVENTS.key?(map_id)
+    restore_gift(map_id, map, &load) if RESTORED_GIFTS.key?(map_id)
+    popplio_gift(map) if map_id == POPPLIO[:map]
     add_magician(map_id, map) if map_id == MAGICIAN[:map]
     add_celebi(map_id, map) if [CELEBI[:present], CELEBI[:past]].include?(map_id)
   end
 
   # --- copied events (COPIED_EVENTS) ---
 
-  def self.copy_event(map_id, map)
-    (source_map, source_id), id = COPIED_EVENTS[map_id]
-    return if map.events.key?(id)
+  def self.copy_events(map_id, map)
+    source_map, copies = COPIED_EVENTS[map_id]
+    source = yield(source_map).events
+    copies.each do |from, (id, x, y)|
+      event = deep_copy(source[from])
+      event.id = id
+      event.x, event.y = x, y if x
+      event.pages.reject! { |page| page.condition.switch1_valid && page.condition.switch1_id == LOWER_LEVEL }
+      map.events[id] = event
+    end
+    log("map #{map_id}: events #{copies.keys.join(', ')} of map #{source_map} copied")
+  end
 
-    event = Marshal.load(Marshal.dump(yield(source_map).events[source_id]))
-    event.id = id
-    map.events[id] = event
-    log("map #{map_id}: event #{source_map}:#{source_id} copied as event #{id}")
+  # --- gifts cut from the restored city (RESTORED_GIFTS) ---
+
+  # Both pages end with the same "Control Variables" (code 122). The commands only the old one has before it go in at
+  # the same index, so the give keeps its command number (MOD_EVENTS of tools/export_apworld.py)
+  def self.restore_gift(map_id, map)
+    source_map, event_id, page = RESTORED_GIFTS[map_id]
+    list = map.events[event_id].pages[page].list
+    old = yield(source_map).events[event_id].pages[page].list
+    from, to = [list, old].map { |commands| commands.index { |command| command.code == 122 } }
+    list.insert(from, *deep_copy(old[from...to]))
+    log("map #{map_id}: gift of #{source_map}:#{event_id} back in event #{event_id}")
+  end
+
+  # --- Coral Lighthouse, Popplio accepted (POPPLIO) ---
+
+  # The give takes the place of the empty command (code 0) that ends the "Yes" branch: no command number changes.
+  # The engine joins it to the script above (pbAddPokemon)
+  def self.popplio_gift(map)
+    list = map.events[POPPLIO[:event]].pages[POPPLIO[:page]].list
+    script = list[POPPLIO[:refused]].parameters[1]
+    list[POPPLIO[:accepted]] = RPG::EventCommand.new(355, list[POPPLIO[:accepted]].indent, [script])
+    log("map #{POPPLIO[:map]}: Popplio's gift also given when accepted")
   end
 
   # --- Agate Circus magician (MAGICIAN) ---
 
   def self.add_magician(map_id, map)
-    return if map.events.values.any? { |e| e.name == MAGICIAN[:name] }
-
     MAGICIAN_MOVED.each do |spot|
       event = map.events[spot[:event]]
       event.x, event.y = spot[:x], spot[:y]
@@ -1423,8 +1569,6 @@ module RebornAP
   # --- Celebi and the Reborn City of the past (CELEBI) ---
 
   def self.add_celebi(map_id, map)
-    return if map.events.values.any? { |e| e.name == CELEBI[:name] }
-
     log("Celebi added to map #{map_id} (event #{add_event(map, CELEBI, 'RebornAP.celebi').id})")
   end
 
@@ -1754,8 +1898,13 @@ end
 class Cache_Game
   alias_method :__ap_map_load, :map_load unless method_defined?(:__ap_map_load)
 
+  # The engine keeps each map it loaded, with the changes of map_loaded
   def map_load(mapid)
     map = __ap_map_load(mapid)
+    @ap_changed ||= {}
+    return map if @ap_changed[mapid]
+
+    @ap_changed[mapid] = true
     RebornAP.map_loaded(mapid, map) { |id| __ap_map_load(id) }
     map
   end
@@ -1767,6 +1916,7 @@ class Scene_Map
   # doors, Fly, blackouts...
   def transfer_player(*args)
     RebornAP.leave_past($game_temp.player_new_map_id)
+    RebornAP.reset_yard_trains($game_temp.player_new_map_id)
     __ap_transfer_player(*args)
   end
 
