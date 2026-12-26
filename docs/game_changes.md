@@ -76,7 +76,7 @@ The more I've been mapping this game, the more I find out about items no longer 
 
 Some changes needed to be made to limit the amount of items that can be missed; hence why Celebi is a thing. (Almost) all of them are minor changes, so you probably won't notice them.
 
-While I can't guarantee all missable items will be successfully recovered, expect this list to be updated from time to time, especially regarding early-game items.
+While I can't guarantee all missable items will be successfully recovered, expect this list to be updated from time to time, especially early-game items.
 
 - A trainer in 7th Street blocks a hidden item in the corner of the room he's in, if he doesn't walk to battle you or if you leave the room after battling him. To avoid missing a trivial check, he will move away from the corner after his battle to give free access to the item.
 
@@ -113,3 +113,5 @@ While I can't guarantee all missable items will be successfully recovered, expec
 - Job applications can only get claimed once, instead of unlimited times.
 
 - All 3 Grand Hall's donation projects are available as soon as Adrienn has been defeated, their badge claimed, or both.
+
+- Calcenon City's destroyed stairs can be fixed as soon as you reach the city. In vanilla, it waits for Charlotte's defeat first.

@@ -2,7 +2,7 @@
 
 An [Archipelago](https://github.com/ArchipelagoMW/Archipelago) randomizer for Pokémon Reborn, a Pokémon fangame.
 
-This is currently a prototype, work is still in progress. For now, only checks up until Ciel (13th Gym Leader) have been implemented and tested.
+This is currently a prototype, work is still in progress. For now, only checks up until Amaria (16th Gym Leader) have been implemented and tested.
 
 A PopTracker is also available to help. It tracks all maps and items available, while considering logic and roadblocks.
 
@@ -40,6 +40,7 @@ Check [the complete Pokémon Reborn AP guide](docs/en_Pokemon%20Reborn.md).
 - Actually finish the rest of the game's checks
 - Detect automatically when the goal is achieved
 - Test in a multiworld with other games than just Reborn
+- Sort key items on the Poptracker
 
 ### Important priority
 
@@ -52,7 +53,14 @@ Check [the complete Pokémon Reborn AP guide](docs/en_Pokemon%20Reborn.md).
 - More password implementation
 - Consider checks specific to route differences and story splits (if needed)
 - Add an option to include Flash locations in-logic without the need of owning Flash
-- Add an option to increase level cap based on collected badges or defeated gym leaders
+
+### Low priority
+
+- Traps
+- Berry trees sanity
+- PULSE dex sanity
+- Add an option to adapt level cap based on collected badges or defeated gym leaders, if you choose to defeat/collect less than 18 gym leaders/badges
+- Have less missable items
 
 ### QoL
 
