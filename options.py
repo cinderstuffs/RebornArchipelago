@@ -6,17 +6,17 @@ from Options import Choice, PerGameCommonOptions, Range, Toggle
 
 class Goal(Choice):
     """
-    The Gym Leader to beat to win. Every check of the world stays in the logic whatever the goal.
+    Set which battle to win in order to complete the game.
 
     Note that there's no way for the game to tell AP you've reached your goal yet.
 
     defeat_luna: Luna, 9th badge (Eclipse Badge).
-    defeat_amaria: Amaria, 16th badge (Torrent Badge).
+    defeat_lin: the last battle of the story, after the Pokémon League.
     """
 
     display_name = "Goal"
     option_defeat_luna = 0
-    option_defeat_amaria = 1
+    option_defeat_lin = 1
     default = 0
 
 
@@ -48,6 +48,20 @@ class StoryGates(Choice):
     option_badge = 1
     option_both = 2
     default = 0
+
+
+class VictoryRoadStars(Choice):
+    """
+    Choose whether the stars in Victory Road, to open the way to the Pokémon League, should be shuffled and added to the pool.
+
+    vanilla: the stars are found in their vanilla locations.
+    shuffled: stars get added to the pool and can be found anywhere in the multiworld.
+    """
+
+    display_name = "Victory Road Stars"
+    option_vanilla = 0
+    option_shuffled = 1
+    default = 1
 
 
 # QoL options
@@ -131,6 +145,7 @@ class RebornOptions(PerGameCommonOptions):
     goal: Goal
     badges: Badges
     story_gates: StoryGates
+    victory_road_stars: VictoryRoadStars
     easy_hms: EasyHMs
     exp_multiplier: ExpMultiplier
     hard_level_cap: HardLevelCap

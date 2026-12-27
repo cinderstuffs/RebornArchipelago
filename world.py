@@ -9,7 +9,7 @@ from .data import ROADBLOCKS
 from .items import FILLER_ITEMS, ITEM_NAME_TO_ID, ITEMS, RebornItem
 from .locations import EVENTS, LOCATION_NAME_TO_ID, LOCATIONS, LocationData, RebornLocation
 from .options import Badges, EasyHMs, ExpMultiplier, FreeRainbow, Goal, HardLevelCap, Pinata, RebornOptions, \
-    Starter, StoryGates, StoryMode
+    Starter, StoryGates, StoryMode, VictoryRoadStars
 from .rules import compile_rule
 
 GOAL_EVENTS: dict[str, str] = ROADBLOCKS["goal"]  # Goal option key -> event
@@ -27,7 +27,7 @@ class RebornWebWorld(WebWorld):
     )
     tutorials = [setup_en]
     option_groups = [
-        OptionGroup("Logic Options", [Goal, Badges, StoryGates]),
+        OptionGroup("Logic Options", [Goal, Badges, StoryGates, VictoryRoadStars]),
         OptionGroup("QoL Options", [EasyHMs, ExpMultiplier, HardLevelCap, Pinata, Starter, FreeRainbow, StoryMode]),
     ]
 
@@ -45,7 +45,8 @@ class RebornWorld(World):
     location_name_to_id = LOCATION_NAME_TO_ID
 
     def option_keys(self) -> dict[str, str]:
-        return {"story_gates": self.options.story_gates.current_key}
+        return {"story_gates": self.options.story_gates.current_key,
+                "victory_road_stars": self.options.victory_road_stars.current_key}
 
     def create_regions(self) -> None:
         regions = {"Menu": Region("Menu", self.player, self.multiworld)}
@@ -110,4 +111,5 @@ class RebornWorld(World):
         }
 
     def fill_slot_data(self) -> Mapping[str, Any]:
-        return {**self.options.as_dict("goal", "badges", "story_gates", "starter"), "passwords": self.passwords()}
+        return {**self.options.as_dict("goal", "badges", "story_gates", "victory_road_stars", "starter"),
+                "passwords": self.passwords()}

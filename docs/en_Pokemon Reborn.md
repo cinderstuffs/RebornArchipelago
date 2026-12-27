@@ -29,6 +29,7 @@ Some rules to consider:
 | ------------ | ----------- | ----- |
 | Badges      | Badges are provided by their corresponding Gym Leader, or randomly found anywhere in the multiworld       | `vanilla`, `shuffled`
 | Story Gates   | What unlocks the story: beating a Gym Leader without needing its badge, the opposite, or both. See [the story gate guide](story_gate.md) for more information | `leader`, `badge`, `both`
+| Victory Road Stars | Choose whether the stars in Victory Road, to open the way to the Pokémon League, should be shuffled and added to the pool |`vanilla`, `shuffled`
 
 ### Quality of life options
 

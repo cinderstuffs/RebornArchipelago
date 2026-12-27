@@ -64,24 +64,63 @@ class TestGoalLuna(RebornTestBase):
         self.assertBeatable(True)
 
 
-LATE_EVENTS = ["Defeat Terra", "Defeat Ciel", "Defeat Adrienn", "Defeat Titania", "Defeat Amaria"]
+LATE_EVENTS = ["Defeat Terra", "Defeat Ciel", "Defeat Adrienn", "Defeat Titania", "Defeat Amaria", "Defeat Hardy",
+               "Defeat Saphira", "Defeat Lin"]
+STARS = ["Ruby Star", "Sapphire Star", "Emerald Star", "Amethyst Star"]
 
 
-class TestGoalAmaria(RebornTestBase):
-    options = {"goal": "defeat_amaria", "badges": "shuffled", "story_gates": "leader"}
+class TestGoalLin(RebornTestBase):
+    options = {"goal": "defeat_lin", "badges": "shuffled", "story_gates": "leader"}
 
-    def test_needs_amaria(self) -> None:
+    def test_needs_the_whole_story(self) -> None:
         self.collect_all_but(["TMX5 Waterfall", *LATE_EVENTS])  # events: from the logic only
         self.assertBeatable(False)
         self.collect_by_name(["TMX5 Waterfall"])
         self.assertBeatable(True)
 
 
-class TestRockClimb(RebornTestBase):
-    options = {"goal": "defeat_amaria", "badges": "shuffled", "story_gates": "badge"}
+class TestTreasureBadge(RebornTestBase):
+    options = {"goal": "defeat_lin", "badges": "shuffled", "story_gates": "badge"}
 
-    def test_needs_tmx9_and_every_badge(self) -> None:
-        self.collect_all_but(["TMX9 Rock Climb", "Torrent Badge", *LATE_EVENTS])
+    # Saphira beaten or not, the way to Victory Road needs her badge
+    def test_opens_victory_road(self) -> None:
+        self.collect_all_but(["Treasure Badge", "Defeat Lin"])
+        self.assertTrue(self.can_reach_region("E19a"))
+        self.assertFalse(self.can_reach_region("E19b"))
+        self.collect_by_name(["Treasure Badge"])
+        self.assertTrue(self.can_reach_region("E19b"))
+
+
+class TestShuffledStars(RebornTestBase):
+    options = {"goal": "defeat_lin", "victory_road_stars": "shuffled"}
+
+    def test_every_star_needed(self) -> None:
+        stars = self.get_items_by_name(STARS)
+        self.assertEqual(len(stars), 12)
+        self.collect_all_but([*STARS, "Defeat Lin"])
+        self.assertTrue(self.can_reach_region("E19b"))
+        self.collect(stars[:-1])
+        self.assertBeatable(False)
+        self.collect(stars[-1])
+        self.assertBeatable(True)
+
+
+class TestVanillaStars(RebornTestBase):
+    options = {"goal": "defeat_lin", "victory_road_stars": "vanilla"}
+
+    def test_no_star_in_pool(self) -> None:
+        self.assertFalse(self.get_items_by_name(STARS))
+        self.assertFalse([name for name in self.location_names() if name.endswith(" Star") and "Victory Road" in name])
+        self.assert_pool_fills_locations()
+        self.collect_all_but(["Defeat Lin"])
+        self.assertBeatable(True)
+
+
+class TestRockClimb(RebornTestBase):
+    options = {"goal": "defeat_lin", "badges": "shuffled", "story_gates": "badge"}
+
+    def test_needs_tmx9_and_sixteen_badges(self) -> None:
+        self.collect_all_but(["TMX9 Rock Climb", "Torrent Badge", "Geode Badge", "Treasure Badge", *LATE_EVENTS])
         self.assertFalse(self.can_reach_location("Route 2 - Aerodactylite"))
         self.collect_by_name(["TMX9 Rock Climb"])
         self.assertFalse(self.can_reach_location("Route 2 - Aerodactylite"))
