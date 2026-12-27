@@ -1,6 +1,6 @@
 {
  "meta": {
-  "scope": "Badges 1-16 (Volt, Canopy, Cocoon, Omen, Blight, Rime, Standard, Millennium, Eclipse, Strike, Cinder, Gravity, Suspension, Amaranth, Alloy, Torrent): story from the intro to Amaria",
+  "scope": "Main game, from intro to the last battle in the New World. Postgame is excluded",
   "game_version": "19.5.43",
   "generated_by": "worlds/pokemon_reborn/tools: prep_data.sh, run_play.py, missables.py, deps.py --bag, build_checks.py, export_apworld.py",
   "location_id": "map * 100000 + event * 100 + event_index",
@@ -14,8 +14,15 @@
     "badge",
     "both"
    ],
-   "default": "leader",
-   "note": "leader = beat the Gym Leader, badge = own the AP badge item, both = both. Default chosen by the user on 2026-10-21: leader."
+   "default": "leader"
+  },
+  {
+   "name": "victory_road_stars",
+   "values": [
+    "vanilla",
+    "shuffled"
+   ],
+   "default": "shuffled"
   }
  ],
  "field_moves": {
@@ -608,6 +615,106 @@
      }
     }
    }
+  },
+  {
+   "name": "E18b",
+   "entrance_from": "E18",
+   "rule": {
+    "all": [
+     {
+      "field_move": "Rock Climb"
+     },
+     {
+      "item": "Cage Key"
+     },
+     {
+      "item": "Meteor Card"
+     }
+    ]
+   },
+   "roadblock": "Glass Workstation 732, reached by the Rock Climb walls of Route 4: Espeon's cage (737 ev20, Cage Key), whose telekinesis clears the way to the card reader of the atrium (732 ev174, Meteor Card, S958 Glass Atrium open)"
+  },
+  {
+   "name": "E19a",
+   "entrance_from": "E18b",
+   "rule": {
+    "option": "story_gates",
+    "cases": {
+     "leader": {
+      "event": "Defeat Hardy"
+     },
+     "badge": {
+      "item": "Geode Badge"
+     },
+     "both": {
+      "all": [
+       {
+        "event": "Defeat Hardy"
+       },
+       {
+        "item": "Geode Badge"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "E19b",
+   "entrance_from": "E19a",
+   "rule": {
+    "option": "story_gates",
+    "cases": {
+     "leader": {
+      "event": "Defeat Saphira"
+     },
+     "badge": {
+      "item": "Treasure Badge"
+     },
+     "both": {
+      "all": [
+       {
+        "event": "Defeat Saphira"
+       },
+       {
+        "item": "Treasure Badge"
+       }
+      ]
+     }
+    }
+   },
+   "roadblock": "Labradorra Arena, the only way on foot to Victory Road: its back exit (778 ev57) opens after Saphira and Terra, and in the mod only with the Treasure Badge (story_gates badge / both)"
+  },
+  {
+   "name": "E19c",
+   "entrance_from": "E19b",
+   "rule": {
+    "option": "victory_road_stars",
+    "cases": {
+     "vanilla": null,
+     "shuffled": {
+      "all": [
+       {
+        "item": "Ruby Star",
+        "count": 3
+       },
+       {
+        "item": "Sapphire Star",
+        "count": 3
+       },
+       {
+        "item": "Emerald Star",
+        "count": 3
+       },
+       {
+        "item": "Amethyst Star",
+        "count": 3
+       }
+      ]
+     }
+    }
+   },
+   "roadblock": "Star slots of Victory Road (796 ev26 sets S1244 VR-Exit Open): 7 stars in an order drawn per save, up to 3 of a colour"
   }
  ],
  "events": [
@@ -816,11 +923,38 @@
     "badge 15"
    ],
    "note": "Fiore Gym, Fiore Arena map 679 ev1 (page 8 / 9: dragon route)."
+  },
+  {
+   "name": "Defeat Hardy",
+   "region": "E18b",
+   "vanilla_reward": "Geode Badge",
+   "game_flags": [
+    "S658 19th Badge",
+    "badge 16"
+   ],
+   "note": "Agate Arena, map 740 ev3."
+  },
+  {
+   "name": "Defeat Saphira",
+   "region": "E19a",
+   "vanilla_reward": "Treasure Badge",
+   "game_flags": [
+    "S659 20th Badge",
+    "badge 17"
+   ],
+   "note": "Labradorra Gym, map 780 ev93 (badge in the chests ev91-92)."
+  },
+  {
+   "name": "Defeat Lin",
+   "region": "E19c",
+   "game_flags": [
+    "S1305 Postgame Active"
+   ]
   }
  ],
  "goal": {
   "defeat_luna": "Defeat Luna",
-  "defeat_amaria": "Defeat Amaria"
+  "defeat_lin": "Defeat Lin"
  },
  "stages": [
   {
@@ -930,8 +1064,28 @@
   },
   {
    "id": "E18",
-   "label": "Episode 18 until Hardy",
-   "last_wave": 240
+   "label": "Episode 18 until the atrium of the Glass Workstation (Cage Key, Meteor Card)",
+   "last_wave": 250
+  },
+  {
+   "id": "E18b",
+   "label": "Episode 18 from the atrium (the Void, the raid on Agate City) until Hardy (Geode Badge)",
+   "last_wave": 263
+  },
+  {
+   "id": "E19a",
+   "label": "Episode 19 until Saphira (Treasure Badge)",
+   "last_wave": 293
+  },
+  {
+   "id": "E19b",
+   "label": "Victory Road until the 12 stars open its last doors (S1244 VR-Exit Open)",
+   "last_wave": 313
+  },
+  {
+   "id": "E19c",
+   "label": "End of Victory Road, Charous Hall, Pokemon League, until the last battle",
+   "last_wave": 341
   }
  ],
  "item_deps": {
@@ -972,6 +1126,17 @@
    "symbol": "BLUESHARD",
    "checks": [
     "324:26:3:71"
+   ]
+  },
+  "Cage Key": {
+   "symbol": "CAGEKEY",
+   "checks": [
+    "732:178:0:0",
+    "732:94:0:0",
+    "732:95:0:0",
+    "736:31:0:0",
+    "738:11:0:0",
+    "738:68:0:0"
    ]
   },
   "Coral Key": {
@@ -1020,6 +1185,7 @@
     "335:98:0:0",
     "339:2:0:0",
     "343:3:0:1",
+    "345:7:0:0",
     "350:2:0:42"
    ]
   },
@@ -1054,6 +1220,7 @@
     "339:2:0:0",
     "340:5:0:0",
     "343:3:0:1",
+    "345:7:0:0",
     "350:2:0:42",
     "616:31:0:0",
     "619:105:0:0",
@@ -1088,6 +1255,7 @@
     "335:98:0:0",
     "339:2:0:0",
     "343:3:0:1",
+    "345:7:0:0",
     "350:2:0:42"
    ]
   },
@@ -1101,6 +1269,7 @@
     "335:56:0:0",
     "335:94:0:0",
     "339:2:0:0",
+    "345:7:0:0",
     "350:2:0:42"
    ]
   },
@@ -1253,6 +1422,25 @@
     "826:8:4:8"
    ]
   },
+  "Membership Card": {
+   "symbol": "MEMBERSHIPCARD",
+   "checks": [
+    "425:8:0:14",
+    "425:8:0:39",
+    "425:8:0:64"
+   ]
+  },
+  "Meteor Card": {
+   "symbol": "METEORCARD",
+   "checks": [
+    "753:21:0:0",
+    "765:100:0:0",
+    "765:101:0:0",
+    "765:76:1:0",
+    "765:82:1:0",
+    "765:83:1:0"
+   ]
+  },
   "Mining Kit": {
    "symbol": "MININGKIT",
    "checks": [
@@ -1260,6 +1448,12 @@
     "30:21:0:0",
     "328:2:0:0",
     "381:5:0:0"
+   ]
+  },
+  "Orphanage Key": {
+   "symbol": "ORPHANAGEKEY",
+   "checks": [
+    "195:12:0:0"
    ]
   },
   "Pink Pearl": {
@@ -1333,6 +1527,14 @@
     "530:89:3:5"
    ]
   },
+  "Tech Glasses": {
+   "symbol": "TECHGLASSES",
+   "checks": [
+    "425:8:0:14",
+    "425:8:0:39",
+    "425:8:0:64"
+   ]
+  },
   "Warehouse Key": {
    "symbol": "WAREHOUSEKEY",
    "checks": [
@@ -1344,7 +1546,11 @@
     "764:129:1:623",
     "764:129:1:637",
     "764:129:1:651",
-    "764:129:1:665"
+    "764:129:1:665",
+    "764:129:1:679",
+    "764:129:1:698",
+    "764:129:1:702",
+    "764:129:1:705"
    ]
   },
   "Yureyu Key": {
@@ -1378,6 +1584,12 @@
   "Custap Berry": "berry tree of South Aventurine Woods, map 282 ev119",
   "Energy Root": "Medicine Market, map 611 ev2",
   "Moomoo Milk": "Route 1 Miltanks (map 290 ev99-103): one for each Oran Berry, without limit",
-  "Sweet Heart": "Sweet Kiss Candy Shop, map 256 ev5 page 1 (S479 City Restore)"
+  "Sweet Heart": "Sweet Kiss Candy Shop, map 256 ev5 page 1 (S479 City Restore)",
+  "Fresh Water": "The Spyce, map 517 ev8 ; vending machines (Agate Circus 355 ev13...)",
+  "Soda Pop": "The Spyce, map 517 ev8 ; vending machines (Agate Circus 355 ev13...)",
+  "Lemonade": "The Spyce, map 517 ev8 ; vending machines (Agate Circus 355 ev13...)",
+  "Data Chip": "7th Street, map 324 ev8",
+  "Black Belt": "Spinel Museum, map 241 ev80",
+  "Expert Belt": "Department Store 11F, map 6 ev2"
  }
 }

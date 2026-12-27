@@ -1,6 +1,6 @@
 {
  "meta": {
-  "scope": "Badges 1-16 (Volt, Canopy, Cocoon, Omen, Blight, Rime, Standard, Millennium, Eclipse, Strike, Cinder, Gravity, Suspension, Amaranth, Alloy, Torrent): story from the intro to Amaria",
+  "scope": "The whole story, from the intro to the last battle in the New World (18 badges, Pokemon League), postgame excluded",
   "game_version": "19.5.43",
   "generated_by": "worlds/pokemon_reborn/tools: prep_data.sh, run_play.py, missables.py, deps.py --bag, build_checks.py, export_apworld.py",
   "location_id": "map * 100000 + event * 100 + event_index",
@@ -32,6 +32,8 @@
   193,
   229,
   329,
-  360
+  360,
+  391,
+  552
  ]
 }
