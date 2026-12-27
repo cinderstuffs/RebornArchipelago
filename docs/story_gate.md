@@ -46,7 +46,9 @@ Most gym leaders belong to this category, and to avoid making the rule inefficie
 | Ciel | After talking to her in Big Top, following Team Meteor's assault on Fiore Mansion | After defeating Team Meteor in Fiore Mansion; you no longer need to talk to her. A message will warn you that Reborn City has been restored |
 | Adrienn | After completing Devon Corp | Nothing |
 | Titania | After The Belly of the Beast events | After completing Devon Corp; additionnaly, [the Zekrom/Reshiram routes startup are handled differently](game_changes.md#zekromreshiram-route-startup) |
-| Amaria | After finding her 3 times underwater in her gym | After completing Devon Corp | 
+| Amaria | After finding her 3 times underwater in her gym | After completing Devon Corp |
+| Hardy | After the raid on Agate City | Nothing |
+| Saphira | After defeating all your opponents in Labradorra Gym's tournament | After defeating Dr. Connal in LCCC, if you try to enter Labradorra Gym, a dialogue will ask you if want to proceed with the tournament or go to Victory Road instead |
 
 ## Do gym leaders disappear?
 

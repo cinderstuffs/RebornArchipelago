@@ -33,7 +33,7 @@ module RebornAP
   LOG_FILE = "RebornAP.log"
   BADGE_NAMES = ["Volt Badge", "Canopy Badge", "Cocoon Badge", "Omen Badge", "Blight Badge", "Rime Badge",
                  "Standard Badge", "Millennium Badge", "Eclipse Badge", "Strike Badge", "Cinder Badge", "Gravity Badge",
-                 "Suspension Badge", "Amaranth Badge", "Alloy Badge", "Torrent Badge"]
+                 "Suspension Badge", "Amaranth Badge", "Alloy Badge", "Torrent Badge", "Geode Badge", "Treasure Badge"]
   # Leaders for story_gates badge / both, by badge index:
   # - event: [map, event] of the fight; switch: the story switch it sets after the fight
   # - point: when the gym opens in the story
@@ -59,6 +59,7 @@ module RebornAP
   ADRIENN = 13
   TITANIA = 14
   AMARIA = 15
+  SAPHIRA = 17
   # leaders whose event goes on talking after the badge line (@win_scene)
   WIN_SCENES = [ADRIENN, TITANIA].freeze
   # V339 E16 Story from Adrienn's call in North Obsidia Ward (527 ev75), once Devon Corp is done
@@ -120,7 +121,30 @@ module RebornAP
     # where it is: nothing after her reads it
     15 => Leader.new([679, 1], 657, -> { $game_variables[339] >= DEVON_DONE }, [[:switch, 657, true]], nil, [8, 9], 10,
                      [], nil, nil, true),
+    # Hardy (Agate Arena): S658 19th Badge, V391 E18 Story (59: the raid on Agate City is over, 763 ev163). Gym: 739, 740
+    16 => Leader.new([740, 3], 658, -> { $game_variables[391] >= 59 }, [[:switch, 658, true], [:var, 391, 61]], nil,
+                     [0], 1, [], [[739, 740], 59, 61]),
+    # Saphira (Labradorra Gym): S659 20th Badge, V475 E19 Story (30: the siege of Labradorra City is over, 775 ev11; 31 to
+    # 100: the tournament; 104: Saphira beaten; 105: her chest, 780 ev91-92, gives the badge; 109: Terra beaten, 778
+    # ev49). Not opened by open_story_gates: the player chooses at the arena's doors (arena_pages)
+    17 => Leader.new([780, 93], 659, -> { $game_variables[475] >= 30 }, [[:switch, 659, true], [:var, 475, 109]], nil,
+                     [0], 1, [], [[768, 769, 770, 771, 776, 777, 778, 779, 780, [414, 50], [414, 51]], 30, 109]),
   }
+  E19_STORY = 475
+  SAPHIRA_CHEST = 105
+  ARENA_DONE = 109
+  # Labradorra Arena: its doors in the city (page 0 / 1: to the lobby before / after the tournament starts, "Locked." from
+  # ARENA_DONE), the lobby's front exit (page 1: open), the exit to Victory Road (there from ARENA_DONE)
+  ARENA_DOORS = [[414, 50], [414, 51]].freeze
+  ARENA_FRONT = [[768, 10], [768, 11]].freeze
+  ARENA_BACK = (52..57).map { |id| [778, id] }.freeze
+  # hidden items of the gym, on both of its maps (S1071-S1073)
+  ARENA_ITEMS = [1071, 1072, 1073].freeze
+  ARENA_TEXT = "The tournament is being held inside. Where do you want to go?"
+  ARENA_CHOICES = ["Enter the tournament", "Go to Victory Road", "Cancel"].freeze
+  # Back exit of the arena (778 ev59): on its first crossing (self switch A) it resets Victory Road's puzzles
+  VICTORY_ROAD_EXIT = [778, 59].freeze
+  VICTORY_ROAD = 781
   # [map, event] => badge index: reads the leader's switch as off while its fight is kept (Yureyu Power Plant's lights,
   # Factory field; Victoria's advice on Amaria at the entrance of Fiore Gym)
   FIGHT_VIEW = { [197, 4] => 3, [198, 3] => 3, [198, 16] => 3, [678, 3] => AMARIA }
@@ -960,6 +984,8 @@ module RebornAP
     pages = event.pages
     n = LEADER_EVENTS[[map_id, event.id]]
     return nil if win_view_of(n)
+    arena = arena_pages(map_id, event.id, pages)
+    return arena if arena
     return [unconditional_page(pages, LEADERS[n].win)] if waiting_for_badge?(n)
     return nil if n == ADRIENN # gym_view picks the fight page; no fight during the errand, whose gifts end with it
     return kept_pages(LEADERS[n], pages) if keep_fight_page?(n)
@@ -1055,7 +1081,7 @@ module RebornAP
     return unless held_gates? && can_give_items?
 
     LEADERS.each_key do |n|
-      due = n != RAILNET_LEADER && story_due(n)
+      due = ![RAILNET_LEADER, SAPHIRA].include?(n) && story_due(n)
       open_story(n, due) if due
     end
   end
@@ -1289,7 +1315,7 @@ module RebornAP
   end
 
   def self.keep_fight_page?(n)
-    return false if !n || !badge_gates?
+    return false if !n || n == SAPHIRA || !badge_gates?
 
     real_switch(LEADERS[n].switch) && !fight_won?(n)
   end
@@ -1444,6 +1470,7 @@ module RebornAP
 
   def self.gym_steps?(n)
     return false if !n || !LEADERS[n].gym || !badge_gates?
+    return gym_stories.key?(n) && gym_story(n) < ARENA_DONE if n == SAPHIRA # only once skip_tournament split them
     return false unless real_switch(LEADERS[n].switch)
     return true if n == ADRIENN && !fight_won?(n) # the errand counts past the value set after the fight
 
@@ -1481,8 +1508,78 @@ module RebornAP
 
     value = LEADERS[@gym_view].after_value(kind, id)
     return nil if value.nil?
+    return gym_story(SAPHIRA) >= SAPHIRA_CHEST if kind == :switch && @gym_view == SAPHIRA
 
     kind == :switch ? !value : gym_story(@gym_view)
+  end
+
+  # --- Labradorra Arena, the only way on foot to Victory Road ---
+
+  def self.arena_story = gym_steps?(SAPHIRA) ? gym_story(SAPHIRA) : real_var(E19_STORY)
+
+  # Pages of the arena's doors instead of their own (nil: their own, []: not there)
+  def self.arena_pages(map_id, event_id, pages)
+    spot = [map_id, event_id]
+    if ARENA_DOORS.include?(spot)
+      return [arena_menu(pages, arena_story > 31 ? 1 : 0)] if arena_choice?
+
+      [unconditional_page(pages, 1)] if arena_story >= ARENA_DONE && arena_open?
+    elsif ARENA_FRONT.include?(spot)
+      [unconditional_page(pages, 1)] if arena_story >= ARENA_DONE
+    elsif ARENA_BACK.include?(spot)
+      [] if held_gates? && !$Trainer.badges[SAPHIRA]
+    end
+  end
+
+  # The siege is over and the tournament is not, with the Treasure Badge
+  def self.arena_choice?
+    badge_gates? && $Trainer.badges[SAPHIRA] && arena_story.between?(LEADERS[SAPHIRA].gym[1], ARENA_DONE - 1)
+  end
+
+  def self.arena_open?
+    !$PokemonGlobal.visitedMaps[VICTORY_ROAD] || ARENA_ITEMS.any? { |id| !real_switch(id) }
+  end
+
+  # The door's own commands (weather off, transfer to the lobby) under the first choice, the same with a transfer to the
+  # arena's back exit under the second
+  def self.arena_menu(pages, index)
+    @arena_menus ||= {}
+    @arena_menus[pages[index].object_id] ||= deep_copy(unconditional_page(pages, index)).tap do |page|
+      enter = page.list.reject { |c| c.code == 0 }.each { |c| c.indent += 1 }
+      leave = deep_copy(enter)
+      transfer = leave.index { |c| c.code == 201 }
+      leave[transfer].parameters = [0, VICTORY_ROAD, 23, 54, 0, 1]
+      leave.insert(transfer, RPG::EventCommand.new(355, 1, ["RebornAP.skip_tournament"]))
+      page.list = [RPG::EventCommand.new(101, 0, [ARENA_TEXT]), RPG::EventCommand.new(102, 0, [ARENA_CHOICES.dup, 3]),
+                   *[enter, leave, []].each_with_index.flat_map do |commands, i|
+                     [RPG::EventCommand.new(402, 0, [i, ARENA_CHOICES[i]]), *commands, RPG::EventCommand.new(0, 1, [])]
+                   end,
+                   RPG::EventCommand.new(404, 0, []), RPG::EventCommand.new(0, 0, [])]
+    end
+  end
+
+  # Straight to Victory Road: the story goes to the end of the tournament, the arena keeps its own value
+  def self.skip_tournament
+    story = real_var(E19_STORY)
+    if story < ARENA_DONE
+      set_story(LEADERS[SAPHIRA].after)
+      gym_stories[SAPHIRA] = story
+      log("tournament skipped with the #{BADGE_NAMES[SAPHIRA]}: the arena stays at E19 Story #{story}")
+    end
+    reset_victory_road
+  end
+
+  # What the back exit does on its first crossing, which would otherwise come after the player's progress there
+  def self.reset_victory_road
+    map_id, event_id = VICTORY_ROAD_EXIT
+    return if $game_self_switches[[map_id, event_id, "A"]]
+
+    $cache.map_load(map_id).events[event_id].pages[0].list.each do |command|
+      from, to, value = command.parameters
+      (from..to).each { |id| $game_switches[id] = value == 0 } if command.code == 121
+      (from..to).each { |id| $game_variables[id] = 0 } if command.code == 122
+    end
+    $game_self_switches[[map_id, event_id, "A"]] = true
   end
 
   def self.gym_story(n) = gym_stories[n] || LEADERS[n].gym[1]
@@ -1869,6 +1966,7 @@ module RebornAP
     announce(item, item["name"], "the ")
     badge_notice(n)
     open_story_gates
+    $game_map.need_refresh = true if n == SAPHIRA # arena_pages
   end
 end
 
