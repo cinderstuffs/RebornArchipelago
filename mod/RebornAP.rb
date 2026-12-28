@@ -263,6 +263,9 @@ module RebornAP
     # hide it. V160 reads below 25 until he gave it: Felicia also takes an autograph found elsewhere
     arc_autograph: { events: [[826, 8]], values: [[:var, 160, 20]],
                      done: -> { !real_switch(708) || $game_self_switches[[826, 8, "A"]] } },
+    # Ace (765 ev99): page 0 autorun without condition, page 1 empty on S733 16 Set-up. Map 765 is entered from the Big
+    # Top (357 ev2 / ev37, on S581 15th badge) and from Devon Corp (628 ev63-65)
+    ace: { events: [[765, 99]], values: [[:switch, 733, true]], done: -> { real_switch(581) } },
   }.freeze
   STORY_MASK_EVENTS = STORY_MASKS.flat_map { |key, mask| mask[:events].map { |e| [e, key] } }
                                  .group_by(&:first).transform_values { |pairs| pairs.map(&:last) }.freeze
@@ -1109,6 +1112,13 @@ module RebornAP
     $PokemonGlobal.ap_withheld = withheld_leaders | [CIEL]
     log("City Restore held back until the #{BADGE_NAMES[CIEL]}")
     true
+  end
+
+  # V332 Get ya Kecle on: 0 not started, 1 (set by ACE_SCENE) to 10 (done)
+  def self.keep_kecleon_quest?(id)
+    return false unless id == KECLEON_QUEST && real_var(id).to_i > 0
+
+    pbMapInterpreterRunning? && event_of(pbMapInterpreter) == ACE_SCENE
   end
 
   # Ciel beaten: Ace's scene restores the city, S733 being off
@@ -2122,7 +2132,7 @@ class Game_Variables
 
   def []=(variable_id, value)
     id = variable_id.is_a?(Symbol) ? Variables[variable_id] : variable_id
-    return if RebornAP.withhold?(:var, id, value) || RebornAP.gym_write?(id, value)
+    return if RebornAP.withhold?(:var, id, value) || RebornAP.gym_write?(id, value) || RebornAP.keep_kecleon_quest?(id)
 
     __ap_set_variable(variable_id, RebornAP.titania_write(id, value))
     RebornAP.variable_set(id, value)
