@@ -1309,15 +1309,16 @@ module RebornAP
       gym_stories[n] ||= gym_story(n) if gym_steps?(n)
       $PokemonGlobal.ap_fights_won = fights_won | [n]
       $game_map.need_refresh = true
+      # Fight played after the story moved on. Adrienn and Hardy set their switch between the badge line and the gift.
+      # Amaria's success also sets V381, which the gate leaves alone
+      @late_fight = $game_switches[LEADERS[n].switch] && !gym_steps?(n) && n != AMARIA
       key = badge_key(script)
       return key ? collect(key) : yield
     end
     return yield unless script.include?("pbReceiveItem")
 
-    # Amaria's success also sets V381, which the gate leaves alone
-    late = $game_switches[LEADERS[n].switch] && !gym_steps?(n) && n != AMARIA
     result = yield
-    late ? false : result
+    @late_fight ? false : result
   end
 
   # --- WIN_SCENES: the gym's events (gym_of) read each `after` value once the leader's event has set it (withhold?),
