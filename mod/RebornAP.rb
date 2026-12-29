@@ -143,8 +143,6 @@ module RebornAP
   ARENA_FRONT = [[768, 10], [768, 11]].freeze
   ARENA_EXIT = [[768, 112], [768, 113]].freeze
   ARENA_BACK = (52..57).map { |id| [778, id] }.freeze
-  # hidden items of the gym, on both of its maps (S1071-S1073)
-  ARENA_ITEMS = [1071, 1072, 1073].freeze
   ARENA_TEXT = "The tournament is being held inside. Where do you want to go?"
   ARENA_CHOICES = ["Enter the tournament", "Go to Victory Road", "Cancel"].freeze
   # Back exit of the arena (778 ev59): on its first crossing (self switch A) it resets Victory Road's puzzles
@@ -335,7 +333,7 @@ module RebornAP
   # the Grand Hall reads them when the starter is chosen
   START_PASSWORDS = ["eeveepls", "vulpixpls", "freestarter"]
   # [map, event] => texts about the vanilla item skipped after a give that was a check, then their Yes / No question
-  # answered "No": Iolia Valley crystals, Exp. All of Spinel Town and of Azer (Victory Road center, 25 spirits)
+  # answered "No": Iolia Valley crystals, Exp. All of Spinel Town and Azer
   CHECK_TEXTS = {
     [335, 157] => /\AGreen Crystals can now be activated/,
     [335, 158] => /\ABlue Crystals can now be activated/,
@@ -1559,7 +1557,7 @@ module RebornAP
     if ARENA_DOORS.include?(spot)
       return [arena_menu(pages, arena_story > 31 ? 1 : 0)] if arena_choice?
 
-      [unconditional_page(pages, 1)] if arena_story >= ARENA_DONE && arena_open?
+      [unconditional_page(pages, 1)] if arena_story >= ARENA_DONE
     elsif ARENA_FRONT.include?(spot)
       [unconditional_page(pages, 1)] if arena_story >= ARENA_DONE
     elsif ARENA_EXIT.include?(spot)
@@ -1572,10 +1570,6 @@ module RebornAP
   # The siege is over and the tournament is not, with the Treasure Badge
   def self.arena_choice?
     badge_gates? && $Trainer.badges[SAPHIRA] && arena_story.between?(LEADERS[SAPHIRA].gym[1], ARENA_DONE - 1)
-  end
-
-  def self.arena_open?
-    !$PokemonGlobal.visitedMaps[VICTORY_ROAD] || ARENA_ITEMS.any? { |id| !real_switch(id) }
   end
 
   # The door's own commands (weather off, transfer to the lobby) under the first choice, the same with a transfer to the
