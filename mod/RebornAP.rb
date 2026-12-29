@@ -335,12 +335,13 @@ module RebornAP
   # the Grand Hall reads them when the starter is chosen
   START_PASSWORDS = ["eeveepls", "vulpixpls", "freestarter"]
   # [map, event] => texts about the vanilla item skipped after a give that was a check, then their Yes / No question
-  # answered "No": Iolia Valley crystals, Spinel Town Exp. All
+  # answered "No": Iolia Valley crystals, Exp. All of Spinel Town and of Azer (Victory Road center, 25 spirits)
   CHECK_TEXTS = {
     [335, 157] => /\AGreen Crystals can now be activated/,
     [335, 158] => /\ABlue Crystals can now be activated/,
     [343, 3] => /\APurple Crystals can now be activated/,
-    [242, 42] => /new models|levelling to the point|\ANifty|turn the EXP All on/
+    [242, 42] => /new models|levelling to the point|\ANifty|turn the EXP All on/,
+    [782, 3] => /turn the EXP All on/
   }
   # [item off, item on, S1181 EXP All On] of the Spinel Town event's question
   EXP_ALL = [:EXPALLOFF, :EXPALL, 1181]
