@@ -503,6 +503,7 @@ module RebornAP
   @passwords = nil      # password => value from "init" (exppercent: Exp_Percent or nil)
   @check_event = nil    # [map, event] of the running event once one of its gives sent a check (CHECK_TEXTS)
   @collected = false    # the running script's give sent a check (skip_received_text)
+  @received_text = nil  # Show Text command to skip once the switches before it are set (received_text?)
   @puzzle_open = nil    # map of a Larvitar puzzle whose rocks are still shown (clear_larvitar_rocks)
   @announced = {}       # location id => true: the check already showed the player their own item
 
@@ -842,7 +843,7 @@ module RebornAP
   end
 
   # A give in a script command ($PokemonBag.pbStoreItem, the badge line) is announced by the next commands: Play SE,
-  # then "\PN received 5 Poké Balls!"
+  # then "\PN received 5 Poké Balls!". Adrienn, Hardy and Saphira's chests set the leader's switch before the text
   def self.skip_received_text(interpreter)
     list = interpreter.list
     index = interpreter.index
@@ -850,12 +851,29 @@ module RebornAP
 
     i = index + 1
     i += 1 if list[i]&.code == 250 # Play SE
+    switch = i
+    i += 1 while list[i]&.code == 121 # Control Switches
     return unless list[i] && list[i].code == 101 && list[i].parameters[0].to_s.match?(RECEIVED_TEXT)
+
+    if i > switch
+      @received_text = list[i]
+      interpreter.instance_variable_set(:@index, switch - 1) # the interpreter runs the switches, then received_text?
+      return
+    end
 
     i += 1
     i += 1 while list[i] && list[i].code == 401 # continuation lines of the text
     interpreter.instance_variable_set(:@index, i - 1) # the interpreter moves on to the next command
     log("vanilla text skipped: #{list[index + 1..i - 1].map(&:code).inspect}")
+  end
+
+  # Whether this Show Text command is the one skip_received_text left after the switches
+  def self.received_text?(command)
+    return false unless @received_text && @received_text.equal?(command)
+
+    @received_text = nil
+    log("vanilla text skipped after a switch: #{command.parameters[0]}")
+    true
   end
 
   def self.give(item, &vanilla_give)
@@ -1641,6 +1659,7 @@ module RebornAP
 
   def self.event_setup(interpreter)
     @check_event = nil
+    @received_text = nil
     @win_scene = nil
     backstage_actors_home(interpreter)
   end
@@ -2057,7 +2076,8 @@ class Interpreter
   # Show Text. Reborn's command_101 shows the box itself and joins its continuation lines (401)
   def command_101
     # the interpreter skips the continuation lines
-    return true if RebornAP.skip_text?(@map_id, @event_id, @list[@index].parameters[0])
+    return true if RebornAP.skip_text?(@map_id, @event_id, @list[@index].parameters[0]) ||
+                   RebornAP.received_text?(@list[@index])
 
     text = RebornAP.gym_text(@map_id, @event_id, @list[@index].parameters[0])
     line = !text && RebornAP.samson_follow_line(self, @list[@index].parameters[0]) # this line only
