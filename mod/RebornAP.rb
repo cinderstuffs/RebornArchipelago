@@ -59,9 +59,10 @@ module RebornAP
   ADRIENN = 13
   TITANIA = 14
   AMARIA = 15
+  HARDY = 16
   SAPHIRA = 17
   # leaders whose event goes on talking after the badge line (@win_scene)
-  WIN_SCENES = [ADRIENN, TITANIA].freeze
+  WIN_SCENES = [ADRIENN, TITANIA, HARDY].freeze
   # V339 E16 Story from Adrienn's call in North Obsidia Ward (527 ev75), once Devon Corp is done
   DEVON_DONE = 45
   LEADERS = {
@@ -121,9 +122,10 @@ module RebornAP
     # where it is: nothing after her reads it
     15 => Leader.new([679, 1], 657, -> { $game_variables[339] >= DEVON_DONE }, [[:switch, 657, true]], nil, [8, 9], 10,
                      [], nil, nil, true),
-    # Hardy (Agate Arena): S658 19th Badge, V391 E18 Story (59: the raid on Agate City is over, 763 ev163). Gym: 739, 740
+    # Hardy (Agate Arena): S658 19th Badge, V391 E18 Story (59: the raid on Agate City is over, 763 ev163; 60: beaten, 61:
+    # end of his words). Gym: 739, 740
     16 => Leader.new([740, 3], 658, -> { $game_variables[391] >= 59 }, [[:switch, 658, true], [:var, 391, 61]], nil,
-                     [0], 1, [], [[739, 740], 59, 61]),
+                     [0], 1, [], [[739, 740], 59, 60]),
     # Saphira (Labradorra Gym): S659 20th Badge, V475 E19 Story (30: the siege of Labradorra City is over, 775 ev11; 31 to
     # 100: the tournament; 104: Saphira beaten; 105: her chest, 780 ev91-92, gives the badge; 109: Terra beaten, 778
     # ev49). Not opened by open_story_gates: the player chooses at the arena's doors (arena_pages)
