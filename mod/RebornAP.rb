@@ -136,9 +136,12 @@ module RebornAP
   SAPHIRA_CHEST = 105
   ARENA_DONE = 109
   # Labradorra Arena: its doors in the city (page 0 / 1: to the lobby before / after the tournament starts, "Locked." from
-  # ARENA_DONE), the lobby's front exit (page 1: open), the exit to Victory Road (there from ARENA_DONE)
+  # ARENA_DONE), the lobby's front exit (page 1: open) and the tiles behind it, to the city (page 0, on S2127 Open Arena:
+  # only set by Terra's words in 778 ev64 when the player comes back from the gym before beating Saphira, E19 Story 101
+  # to 103), the exit to Victory Road (there from ARENA_DONE)
   ARENA_DOORS = [[414, 50], [414, 51]].freeze
   ARENA_FRONT = [[768, 10], [768, 11]].freeze
+  ARENA_EXIT = [[768, 112], [768, 113]].freeze
   ARENA_BACK = (52..57).map { |id| [778, id] }.freeze
   # hidden items of the gym, on both of its maps (S1071-S1073)
   ARENA_ITEMS = [1071, 1072, 1073].freeze
@@ -1538,6 +1541,8 @@ module RebornAP
       [unconditional_page(pages, 1)] if arena_story >= ARENA_DONE && arena_open?
     elsif ARENA_FRONT.include?(spot)
       [unconditional_page(pages, 1)] if arena_story >= ARENA_DONE
+    elsif ARENA_EXIT.include?(spot)
+      [unconditional_page(pages, 0)] if arena_story >= ARENA_DONE
     elsif ARENA_BACK.include?(spot)
       [] if held_gates? && !$Trainer.badges[SAPHIRA]
     end

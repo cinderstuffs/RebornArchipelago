@@ -115,3 +115,5 @@ While I can't guarantee all missable items will be successfully recovered, expec
 - All 3 Grand Hall's donation projects are available as soon as Adrienn has been defeated, their badge claimed, or both.
 
 - Calcenon City's destroyed stairs can be fixed as soon as you reach the city. In vanilla, it waits for Charlotte's defeat first.
+
+- To avoid softlocks when `story_gate` is set to `badge`, the front door of Labradorra Gym stays open before and after Saphira's battle, allowing you to go back to Labradorra City if the way to Victory Road is closed (i.e if you don't have Saphira's badge yet).
