@@ -504,6 +504,7 @@ module RebornAP
   @check_event = nil    # [map, event] of the running event once one of its gives sent a check (CHECK_TEXTS)
   @collected = false    # the running script's give sent a check (skip_received_text)
   @received_text = nil  # Show Text command to skip once the switches before it are set (received_text?)
+  @writer = nil         # [map, event] whose Control Variables command runs (written_by)
   @puzzle_open = nil    # map of a Larvitar puzzle whose rocks are still shown (clear_larvitar_rocks)
   @announced = {}       # location id => true: the check already showed the player their own item
 
@@ -1645,10 +1646,21 @@ module RebornAP
     Kernel.pbMessage(leader.notice)
   end
 
-  def self.gym_write?(id, value)
-    return false unless pbMapInterpreterRunning?
+  # A Control Variables command run by `interpreter`: a parallel event has its own, while the map's may be idle (Terra's
+  # words to Florinia after Saphira, 778 ev27, E19 Story 108)
+  def self.written_by(interpreter)
+    outer = @writer
+    @writer = event_of(interpreter)
+    yield
+  ensure
+    @writer = outer
+  end
 
-    n = gym_of(*event_of(pbMapInterpreter))
+  def self.gym_write?(id, value)
+    writer = @writer || (event_of(pbMapInterpreter) if pbMapInterpreterRunning?)
+    return false unless writer
+
+    n = gym_of(*writer)
     return false if !gym_steps?(n) || LEADERS[n].story_var[1] != id
 
     gym_stories[n] = value
@@ -2109,7 +2121,7 @@ class Interpreter
   def command_122
     return __ap_command_122 unless RebornAP.gym_active?(RebornAP.gym_of(@map_id, @event_id))
 
-    RebornAP.gym_view(@map_id, @event_id) { __ap_command_122 }
+    RebornAP.gym_view(@map_id, @event_id) { RebornAP.written_by(self) { __ap_command_122 } }
   end
 
   alias_method :__ap_command_end, :command_end unless method_defined?(:__ap_command_end)
