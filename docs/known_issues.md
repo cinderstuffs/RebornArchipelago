@@ -16,8 +16,6 @@ This list will be updated with each new release. If you found a bug that isn't l
 
 - In Obsidia Ward, when Obsidia Park is taken by Team Meteor, Florinia requests you to go get TMX Cut at Coral Ward, even if you own it. In the future, she will move and give you access to the park. Coral Ward Amaria's check (which is TMX Cut's location) should still be available.
 
-- Lapis Ward's orphanage is permanently locked after rescuing the kids, locking away all checks here. It should stay open.
-
 - PopTracker isn't always accurate when it comes to missed checks. It's because most checks' availability rely on story flags, instead of items, which is harder to track.
 
 - Every time the players gets to Tourmaline Desert, the game randomly loads a random map out of 4 possibilities, causing some items to appear, and others to disappear. This is vanilla behavior. In AP, this can cause tedious situations when trying to collect a certain check.
@@ -29,3 +27,5 @@ This list will be updated with each new release. If you found a bug that isn't l
 - If you receive an item you already own 999 instances of, you will not receive it, and a message will warn you about that. Realistically, it would only occur if you farm or buy lots of instances of a filler item.
 
 - If you go to Ametrine Mountain 3F using Waterfall on the second floor and use the ladder on the west, the PULSE Avalugg ice rock will be gone as if you've defeated it, even if you didn't. The ice rock reappears if you leave the area. Was originally a bug, but decided to keep it to avoid potential softlocks.
+
+- If you don't battle Taka in WTC, beat Glass Workstation, talk to Hardy in Calcenon City, and go to Tourmaline to let Taka come with you, all of these **in that spcific order**, Taka might still appear in cutscenes he shouldn't appear in while on the Reshiram route. Even though it's incorrect, the game should still be in a Reshiram route state, meaning major events (such as Amaria in Fiore Gym, the opponents in the Labradorra Gym's tournament, and the Lin/Anna route split) should still happen. This should only be an issue for some dialogues and cutscenes (to be confirmed).
