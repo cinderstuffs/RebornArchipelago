@@ -20154,9 +20154,13 @@
    "game_keys": [
     "242:60:2:18"
    ],
-   "triage": "BIGJRA walkthrough E8 / E19: Choice Scarf once every Eeveelution was petted (S1558), the last one is Sylveon after the siege of Labradorra; Luna's Umbreon can only be petted in E8",
+   "triage": "BIGJRA walkthrough E8 / E19: Choice Scarf once every Eeveelution was petted (S1558), the last one is Sylveon after the siege of Labradorra; Luna's Umbreon can only be petted in E10",
+   "missable": {
+    "fact": true
+   },
+   "fact": "Spinel Town Choice Scarf: every Eeveelution to pet (S1558); Luna's Umbreon (Vanhanen Castle), Leafeon, Glaceon and Espeon leave (PETS of story_conditions)",
    "filler_only": true,
-   "note": "missable: every Eeveelution to pet (S1558), Luna's Umbreon only during her episode (E8), Glaceon and Espeon only in the Glass Workstation"
+   "note": "missable: every Eeveelution to pet (S1558), Luna's Umbreon only on the first visit of Vanhanen Castle (E10), Glaceon and Espeon only in the Glass Workstation"
   },
   {
    "name": "Tanzan Mountain - Hidden Blue Shard 3",
@@ -61535,7 +61539,14 @@
    "status": "in_logic",
    "region": "E18",
    "rule": {
-    "field_move": "Rock Climb"
+    "all": [
+     {
+      "field_move": "Rock Climb"
+     },
+     {
+      "item": "Cage Key"
+     }
+    ]
    },
    "area": "Glass Workstation",
    "kind": "battle_reward",
@@ -61578,7 +61589,14 @@
    "status": "in_logic",
    "region": "E18",
    "rule": {
-    "field_move": "Rock Climb"
+    "all": [
+     {
+      "field_move": "Rock Climb"
+     },
+     {
+      "item": "Cage Key"
+     }
+    ]
    },
    "area": "Glass Workstation",
    "kind": "item_ball",
@@ -61605,7 +61623,14 @@
    "status": "in_logic",
    "region": "E18",
    "rule": {
-    "field_move": "Rock Climb"
+    "all": [
+     {
+      "field_move": "Rock Climb"
+     },
+     {
+      "item": "Cage Key"
+     }
+    ]
    },
    "area": "Glass Workstation",
    "kind": "item_ball",
@@ -61632,7 +61657,14 @@
    "status": "in_logic",
    "region": "E18",
    "rule": {
-    "field_move": "Rock Climb"
+    "all": [
+     {
+      "field_move": "Rock Climb"
+     },
+     {
+      "item": "Cage Key"
+     }
+    ]
    },
    "area": "Glass Workstation",
    "kind": "item_ball",
@@ -66820,8 +66852,8 @@
   {
    "name": "Victory Road 2F - Hidden Exp. Candy XL",
    "id": 78514400,
-   "status": "in_logic",
-   "region": "E19b",
+   "status": "excluded",
+   "region": null,
    "rule": null,
    "area": "Victory Road",
    "kind": "hidden",
@@ -66840,13 +66872,14 @@
    "game_keys": [
     "785:144:0:0"
    ],
-   "wave": 298
+   "reason": "later_story",
+   "fact": "Victory Road 2F, lower part: entered only by 785 ev60, V613 Victini Quest >= 3 (Randall at the Nightclub, 827 ev51, postgame)"
   },
   {
    "name": "Victory Road 2F - Hidden Red Shard",
    "id": 78515400,
-   "status": "in_logic",
-   "region": "E19b",
+   "status": "excluded",
+   "region": null,
    "rule": null,
    "area": "Victory Road",
    "kind": "hidden",
@@ -66865,7 +66898,8 @@
    "game_keys": [
     "785:154:0:0"
    ],
-   "wave": 298
+   "reason": "later_story",
+   "fact": "Victory Road 2F, lower part: entered only by 785 ev60, V613 Victini Quest >= 3 (Randall at the Nightclub, 827 ev51, postgame)"
   },
   {
    "name": "Victory Road 2F - Hidden Ultra Potion",
@@ -67572,7 +67606,9 @@
    "id": 78806400,
    "status": "in_logic",
    "region": "E19b",
-   "rule": null,
+   "rule": {
+    "item": "Mining Kit"
+   },
    "area": "Victory Road",
    "kind": "item_ball",
    "vanilla_item": "PP All",
@@ -70778,7 +70814,12 @@
    "game_keys": [
     "811:47:0:0"
    ],
-   "wave": 304
+   "wave": 304,
+   "missable": {
+    "fact": true
+   },
+   "fact": "Victory Road B1F north pocket: reached only by the top minecart of Charlotte's room (788 ev52), gone once its explosives blew (S1134, 786 ev94), while map 811 needs the four of them (S1154)",
+   "filler_only": true
   },
   {
    "name": "Victory Road - Hidden Purple Shard",
