@@ -63,11 +63,3 @@ As I said above, the game's progression is heavily tied to its story. In order t
 This idea will be pushed further as I'm making progress on this apworld, learning more on how the game handles its story and roadblocks, and seeing more possibilities to provide progress through items.
 
 It is possible this option ends up removed and replaced by something else in a future release, but for now, this is the best option I have, and it will probably stay that way until the entire game is mapped.
-
-## Any roadmap or plans for improvement?
-
-Julia: make Victoria appear in front of Julia's gym right after getting your starter, and skip Mossdeep Industrial
-
-Florinia: give early access to Jasper Ward, skipping the Obsidia segment
-
-And, of course, do the remaining gym leaders

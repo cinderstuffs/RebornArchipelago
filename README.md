@@ -2,7 +2,7 @@
 
 An [Archipelago](https://github.com/ArchipelagoMW/Archipelago) randomizer for Pokémon Reborn, a Pokémon fangame.
 
-This is currently a prototype, work is still in progress. For now, only checks up until Amaria (16th Gym Leader) have been implemented and tested.
+This is still a work in progress. All checks have been mapped, but most of the game is still linear.
 
 A PopTracker is also available to help. It tracks all maps and items available, while considering logic and roadblocks.
 
@@ -15,15 +15,15 @@ Everything that provides an item becomes a check. This includes:
 
 Considering how big this game is, I highly advise you to play with the PopTracker package and the official Pokémon Reborn wiki open.
 
-As of now, neither wild nor trainers' Pokémons are randomized. This is a planned feature, once all of the game's checks are done.
+As of now, neither wild nor trainers' Pokémons are randomized.
 
 ## What's the goal?
 
-Since the game isn't finished yet, the main goal is to defeat Luna.
+The main goal is to go all the way to the New World and defeat Lin.
 
-While the "actual" goal (once development is done) will be to defeat Lin or Arceus, I will probably keep the Luna one, to offer a more accessible goal.
+A secondary goal is available, in defeating Luna, the 9th gym leader, to offer a shorter goal.
 
-In the future, you will also be able to choose to beat X champions or collect X badges to adapt your run's length.
+It is planned to have an option to beat X champions or collect X badges to adapt your run's length.
 
 ## I want to play, how do I set it up?
 
@@ -37,10 +37,9 @@ Check [the complete Pokémon Reborn AP guide](docs/en_Pokemon%20Reborn.md).
 
 ### Very important priority
 
-- Actually finish the rest of the game's checks
 - Detect automatically when the goal is achieved
 - Test in a multiworld with other games than just Reborn
-- Sort key items on the Poptracker
+- Open world (or at least something that lets you visit late game areas when you have appropriate items)
 
 ### Important priority
 
@@ -49,9 +48,7 @@ Check [the complete Pokémon Reborn AP guide](docs/en_Pokemon%20Reborn.md).
 - All Pokémon seen in dex
 - Dexsanity
 - Shopsanity
-- Open world (or at least something that lets you visit late game parts when you have appropriate items)
 - More password implementation
-- Consider checks specific to route differences and story splits (if needed)
 - Add an option to include Flash locations in-logic without the need of owning Flash
 
 ### Low priority

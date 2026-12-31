@@ -2,24 +2,14 @@
 
 ## What items and locations get shuffled?
 
-Most items are included can be given to the player. This includes:
-- Badges
-- Type-powering items (Silk Scarf, Never-Melt Ice, etc)
-- Choice items + Life Orb + Focus Sash
-- Nuggets
-- Healing items
-- TM and TMX
-- Berries
-- Story items
-- Bicycle
-- Rods
-- Mega stones
-- Z-cristals
-- Other rare items
+Any item that are obtainable in the game can be given through checks.
+
+This includes any held items, any Poké Balls, berries, TM and TMX, battle items, berries, Z-crystals, mega stones, rare items and story items.
 
 Some rules to consider:
 - Crystal Key: is replaced by an item called 'Progressive Crystal Key'. Works the same way as vanilla.
 - Lots of checks can be missed if they haven't been checked when the story excepts it. These checks all send filler items to avoid getting blocked due to having missed important items 
+- As of now, some tedious checks have been included in the logic, and others will send filler items only. It is planned to have an option to choose whether they are in logic or not.
 
 ## What options do I have?
 
@@ -27,6 +17,7 @@ Some rules to consider:
 
 | Options      | Description | Value |
 | ------------ | ----------- | ----- |
+| Goal | Which battle you have to win to beat the game | `Luna`, `Lin` |
 | Badges      | Badges are provided by their corresponding Gym Leader, or randomly found anywhere in the multiworld       | `vanilla`, `shuffled`
 | Story Gates   | What unlocks the story: beating a Gym Leader without needing its badge, the opposite, or both. See [the story gate guide](story_gate.md) for more information | `leader`, `badge`, `both`
 | Victory Road Stars | Choose whether the stars in Victory Road, to open the way to the Pokémon League, should be shuffled and added to the pool |`vanilla`, `shuffled`
@@ -53,20 +44,9 @@ Same logic applies. Unlike main games where a specific badge unlocks usage for a
 
 Even though I could add an option to change that based on the number of defeated gym leaders, I don't see the point in doing so, unlike level caps because gym leaders were meant to be fought at a certain level, so don't expect one for now.
 
-## How much of the game is planned to be available?
-
-Up until the final battle against Lin or Arceus after the Elite Four. I don't feel like doing the postgame for now.
-
 ## How are story splits handled?
 
-So far, the only story splits I've gone through are the policemen in Rhodochrine Jungle, the Aqua and Magma gangs, and whoever gets kidnapped in Belrose Manse. I still have to go through the give/refuse ring variations, and the Reshiram/Zekrom/Mixed routes.
-
-Surprisingly, so far, story splits haven't made logic or locations harder to consider. The only thing I had to account for was the Aqua and Magma gangs providing some different items, which are easily handled by having 2 locations triggering the same check. While I hope it stays that way, I'm still considering the fact I might have done some mistakes by forgetting some stuffs. This will be studied in depth later.
-
-I also expect that future splits, and even the Lin/Anna split, will make things harder to consider. If it happens, I have 3 ways to handle them:
-- if all splits provide the same number of items, I can map a check to be triggered by 2 (or more) locations
-- if a split provide 1 or 2 more item than another split, I can force that check to only send filler item, so that player not taking that route won't miss on important item
-- if a split provide way more items than another split, I'll probably have to add options to force the player onto a specific route, to know in advance how many checks to handle. I don't feel like going that way, and it seems unlikely so far, so let's hope it doesn't happen
+Nothing changes. All of the items stay the same, no matter which choice you've made.
 
 ## Do I need to use PopTracker?
 
