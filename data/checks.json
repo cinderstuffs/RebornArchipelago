@@ -36830,8 +36830,17 @@
    "name": "Calcenon City - Shiny Charm",
    "id": 41700100,
    "status": "in_logic",
-   "region": "E14",
-   "rule": null,
+   "region": "E18",
+   "rule": {
+    "all": [
+     {
+      "field_move": "Rock Climb"
+     },
+     {
+      "item": "Cage Key"
+     }
+    ]
+   },
    "area": "Calcenon City",
    "kind": "item_ball",
    "vanilla_item": "Shiny Charm",
@@ -36850,9 +36859,7 @@
     "417:1:0:0"
    ],
    "triage": "BIGJRA walkthrough E14: Shiny Charm in the bedroom of Eclipse's house 'if you refused to give Blake the Ruby Ring' (S518 Ast Done from Aster, Ametrine Mountain 7F, + S500 Eclipse dad, then the house door sets V214 Eclipse Rest); given the Ring: only in E18. User choice 2026-11-24: normal check",
-   "wave": 250,
-   "filler_only": true,
-   "note": "Shiny Charm: in the scope only if the Ruby Ring was refused to Blake (S506 Refuse Blake: Aster on Ametrine Mountain 7F sets S518 Ast Done); given, S518 comes from Aster at Glass Workstation B1F (736 ev42) or V660 Xernyvel Quest >= 35"
+   "wave": 250
   },
   {
    "name": "Calcenon City - TMX6 Dive from Anna",
